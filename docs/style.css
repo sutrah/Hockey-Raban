@@ -103,6 +103,8 @@ details.sous { margin-top: 12px; } details.sous > summary { font-size: 14px; col
 .ptc.v { border-color: var(--rouge); } .ptc.v .ic { color: var(--bad); }
 .ptc.a { border-color: var(--ambre); } .ptc.a .ic { color: var(--ambre); }
 details.plus summary { cursor: pointer; font-size: 12px; color: var(--accent); margin-top: 2px; }
+.cl-f { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; } .cl-f label { display: grid; gap: 2px; font-size: 12px; color: var(--ink2); }
+.cl-h { cursor: pointer; user-select: none; } .cl-h:hover { color: var(--accent); } .cl-t th.on, .cl-t td.on { background: var(--zone); } .cl-t tr.me td { background: color-mix(in srgb, var(--pour) 12%, transparent); }
 .fc-t { margin-bottom: 10px; } .fc-t .tile b { font-size: 19px; }
 .fc-g { display: grid; grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; margin-bottom: 10px; }
 .fc-sch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fc-sch figure { margin: 0; } .fc-sch figcaption { font-size: 12.5px; text-align: center; color: var(--ink2); }

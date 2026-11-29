@@ -321,9 +321,10 @@ function route(garder) {
   if (page !== 'equipe') FILTRE = 'saison';
   const ab = page === 'equipe' ? arg.toUpperCase() : '';
   $('#app').innerHTML = accord(page === 'equipe' ? pageEquipe(ab) : page === 'fiche' ? pageFiche(arg.toUpperCase()) : page === 'debrief' ? pageDebrief(+arg || 0)
-    : page === 'lignes' ? pageLignes(arg.toUpperCase()) : page === 'video' ? pageVideo() : page === 'forecheck' ? pageForecheck(arg.toUpperCase()) : pageAccueil());
+    : page === 'lignes' ? pageLignes(arg.toUpperCase()) : page === 'video' ? pageVideo() : page === 'forecheck' ? pageForecheck(arg.toUpperCase()) : page === 'classements' ? pageClassements() : pageAccueil());
   $('#app').classList.toggle('large', page === 'video');
   if (page === 'video') monterTirs();
+  if (page === 'classements') montrerClassements();
   if (page === 'fiche' || page === 'equipe') monterZones(page === 'equipe' ? ab : '');
   if (page === 'fiche' || page === 'equipe' || page === 'forecheck') monterForecheck(page === 'fiche' ? '' : (page === 'forecheck' ? arg.toUpperCase() : ab));
   const cur = page === 'equipe' ? (ab === ME ? 'equipe' : '') : page;

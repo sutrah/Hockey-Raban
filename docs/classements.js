@@ -48,13 +48,19 @@ const CL_IND_J = {
   gaa: ['Gardiens : buts encaissés par match', x => x.sec ? x.enc * 3600 / x.sec : null, -1, f1, 'gardiens', true],
 };
 
+// choix « matchs joués au moins » : de 1 au plus grand nombre de matchs joués par un joueur (suit la saison)
+function clChoixMin() {
+  const max = Math.max(1, ...clJoueurs().map(x => x.mj || 0));
+  return Array.from({ length: max }, (_, i) => i + 1);
+}
+
 function pageClassements() {
   return `<h1>Classements</h1><p class="sub">Toute la Division 2, saison ${sais(CUR)} : où se situe ${esc(D.eq[moi()].nom_court)} parmi les 20 équipes, et ses joueurs parmi tous les joueurs de D2.</p>
     <div class="card"><h2>Les équipes ${badge('mesuré')}</h2><p class="note" style="margin:0 0 8px">Cliquez sur une colonne pour classer les équipes sur cet indicateur. Le rang affiché est celui de la colonne choisie.</p><div id="cl-eq"></div></div>
     <div class="card"><h2>Les joueurs ${badge('mesuré')}</h2>
       <div class="cl-f"><label>Indicateur <select id="cl-ind">${Object.entries(CL_IND_J).map(([k, v]) => `<option value="${k}"${k === CL_IND ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label>
       <label>Poste <select id="cl-poste"><option value="">tous</option><option value="A">attaquants</option><option value="D">défenseurs</option></select></label>
-      <label>Matchs joués au moins <select id="cl-min">${[1, 3, 4, 6].map(v => `<option${v === CL_MIN ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <label>Matchs joués au moins <select id="cl-min">${clChoixMin().map(v => `<option${v === CL_MIN ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
       <div class="grid2" style="margin:10px 0 0"><div id="cl-top"></div><div id="cl-nous"></div></div></div>
     <p class="note">Tiré des feuilles de match FFHG de la saison ${sais(CUR)}. Tirs, arrêts et engagements ne sont pas classés : ils ne sont saisis que sur une partie des matchs.</p>`;
 }

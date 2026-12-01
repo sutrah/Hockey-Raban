@@ -117,15 +117,14 @@ function tendances(T) {
   if (pp.length) L.push(`Supériorité : les points viennent de ${liste(pp.map(p => `${nomJ(p.id)} (${p.pp})`))}.`);
   const champ = S.joueurs.filter(p => p.poste !== 'GB' && p.mj >= Math.max(3, n / 2)), encEq = S.contre.filter(b => b.situation === 'EG').length;
   const pire = [...champ].sort((a, b) => b.enc - a.enc)[0], best = [...champ].sort((a, b) => b.pm - a.pm)[0];
-  if (pire && best && encEq && S.couvOk) L.push(`À égalité numérique : ${nomJ(best.id)} a le meilleur +/− (${sg(best.pm).replace(',0', '')}). ${nomJ(pire.id)} est sur la glace pour ${pire.enc} des ${encEq} buts encaissés (+/− ${sg(pire.pm).replace(',0', '')}).`);
+  if (pire && best && encEq && S.couvOk) L.push(`À égalité numérique : meilleur +/− de l'équipe ${sg(best.pm).replace(',0', '')}. Le joueur le plus souvent sur la glace lors des buts encaissés y est pour ${pire.enc} des ${encEq} (+/− ${sg(pire.pm).replace(',0', '')}).`);
   const pims = [...S.joueurs].sort((a, b) => b.pim - a.pim).slice(0, 3).filter(p => p.pim > 0), totPim = S.pens.reduce((s, p) => s + (p.minutes || 0), 0);
   if (pims.length) L.push(`Discipline : ${liste(pims.map(p => `${nomJ(p.id)} (${p.pim} min)`))} cumulent ${pims.reduce((s, p) => s + p.pim, 0)} des ${totPim} minutes de pénalité. Tiers le plus pénalisé : le ${['1er', '2e', '3e'][[1, 2, 3].map(p => S.pens.filter(x => x.periode === p).length).reduce((bi, v, i, a) => v > a[bi] ? i : bi, 0)]}.`);
   if (S.detail.length) {
     const tp = S.detail.reduce((s, d) => s + d.tp, 0), tc = S.detail.reduce((s, d) => s + d.tc, 0), eg = S.detail.reduce((s, d) => s + d.eg, 0), et = S.detail.reduce((s, d) => s + d.et, 0), k = S.detail.length;
     const bDet = S.detail.reduce((s, d) => s + d.j.bp, 0), sec = S.joueurs.filter(p => p.tirs >= 10 && p.bDet === 0).map(p => `${nomJ(p.id)} (${p.tirs} tirs)`);
     L.push(`Tirs (${k} matchs saisis) : ${f1(tp / k)} pour et ${f1(tc / k)} contre par match, ${pct(bDet, tp)} de réussite au tir.${sec.length ? ` Sans but malgré le volume : ${liste(sec)}.` : ''}`);
-    const e = S.enga.filter(x => x.n >= 15);
-    if (et) L.push(`Engagements : ${pct(eg, et)} gagnés (${eg}/${et}).${e.length ? ' ' + e.map(x => `${nomJ(x.id)} ${pct(x.g, x.n)} sur ${x.n}`).join(', ') + '.' : ''}`);
+    if (et) L.push(`Engagements : ${pct(eg, et)} gagnés (${eg}/${et}), sur les ${k} matchs où ils sont saisis.`);
   }
   const ev = evolution(T), haut = ev.filter(x => x.d >= 0.3).slice(0, 3), bas = ev.filter(x => x.d <= -0.3).slice(-3).reverse(), fe = x => `${nomJ(x.id)} (${f1(x.now)} pt/match contre ${f1(x.avant)})`;
   if (haut.length || bas.length) L.push(`Par rapport à ${sais(CUR - 1)} : ${haut.length ? 'en hausse ' + liste(haut.map(fe)) : ''}${haut.length && bas.length ? ' ; ' : ''}${bas.length ? 'en baisse ' + liste(bas.map(fe)) : ''}.`);
@@ -149,21 +148,22 @@ function axes(T) {
   if (C.pp && C.pp.v < C.pp.moy) A.push(['Supériorité numérique', `${pc(P.pp)} de réussite (${S.ppB} buts en ${S.occ.sup} supériorités), ${rg(C.pp)}. Repère : repasser au-dessus de la moyenne.`]);
   if (C.pk && C.pk.v < C.pk.moy) A.push(['Infériorité numérique', `${pc(P.pk)} de réussite (${S.pkB} buts encaissés en ${S.occ.inf} infériorités), ${rg(C.pk)}.`]);
   if (C.penm && C.penm.v > C.penm.moy) {
-    const pims = [...S.joueurs].sort((a, b) => b.pim - a.pim).slice(0, 3).filter(p => p.pim > 0);
-    A.push(['Discipline', `${f1(P.penm)} infériorités par match (${rg(C.penm)}). ${liste(pims.map(p => `${nomJ(p.id)} ${p.pim} min`))}. Repère : passer sous la moyenne.`]);
+    const pims = [...S.joueurs].sort((a, b) => b.pim - a.pim).slice(0, 3).filter(p => p.pim > 0), tot = S.pens.reduce((s, p) => s + (p.minutes || 0), 0);
+    A.push(['Discipline', `${f1(P.penm)} infériorités par match (${rg(C.penm)}).${pims.length && tot ? ` Les ${pims.length} joueurs les plus pénalisés cumulent ${pims.reduce((s, p) => s + p.pim, 0)} des ${tot} minutes : un travail ciblé plus que collectif.` : ''} Repère : passer sous la moyenne.`]);
   }
   if (S.sc.mene.length >= 2 && !S.sc.mene.some(j => j.v)) A.push(['Revenir au score', `Menée après deux tiers : ${S.sc.mene.length} matchs, aucune victoire. Quand l'adversaire ouvre le score : ${bilan(S.sc.second)}.`]);
   if (S.repC >= 3) A.push(['La présence qui suit un but marqué', `${S.repC} buts encaissés dans les 2 minutes après avoir marqué (et ${S.repP} marqués dans les 2 minutes après en avoir encaissé un).`]);
   const top = S.joueurs.slice(0, 3), ids = new Set(top.map(p => p.id)), impl = S.pour.filter(b => [b.buteur_id, b.assist1_id, b.assist2_id].some(x => ids.has(x))).length;
-  if (S.pour.length >= 10 && impl / S.pour.length >= 0.55) A.push(['Élargir la production offensive', `${pct(impl, S.pour.length)} des buts passent par ${liste(top.map(p => nomJ(p.id)))} : l'équipe devient lisible si ce trio est neutralisé. Repère : davantage de buts des autres lignes.`]);
+  if (S.pour.length >= 10 && impl / S.pour.length >= 0.55) A.push(['Élargir la production offensive', `${pct(impl, S.pour.length)} des buts passent par les trois meilleurs pointeurs : l'équipe devient lisible si ces joueurs sont neutralisés. Repère : davantage de buts des autres lignes.`]);
   const champ = S.joueurs.filter(p => p.poste !== 'GB' && p.mj >= Math.max(3, n / 2)), encEq = S.contre.filter(b => b.situation === 'EG').length, pire = [...champ].sort((a, b) => b.enc - a.enc)[0];
   const diffEq = S.pour.filter(b => b.situation === 'EG').length - encEq;
-  if (S.couvOk && pire && encEq >= 8 && pire.enc / encEq >= 0.35 && pire.pm <= 0 && diffEq > 0) A.push(['Repli défensif de la ligne de ' + nomJ(pire.id), `${(() => { const l = ligneDe(T, pire.id); return l ? `Ligne probable : ${l.j.map(nomJ).join(' – ')} (${l.p} buts pour, ${l.c} contre). ` : ''; })()}Sur la glace pour ${pire.enc} des ${encEq} buts encaissés à égalité numérique, +/− de ${sg(pire.pm).replace(',0', '')} alors que l'équipe est à ${sg(diffEq).replace(',0', '')}. À recouper avec la vidéo : les joueurs présents ne sont notés que sur ${S.couv.ok} des ${S.couv.tot} buts encaissés.`]);
+  if (S.couvOk && pire && encEq >= 8 && pire.enc / encEq >= 0.35 && pire.pm <= 0 && diffEq > 0) A.push(['Repli défensif d\'une ligne', `${(() => { const l = ligneDe(T, pire.id); return l ? `Une ligne probable a ${l.p} buts pour et ${l.c} contre à égalité numérique (détail dans « Lignes probables »). ` : ''; })()}Un de ses joueurs est sur la glace pour ${pire.enc} des ${encEq} buts encaissés à égalité numérique, +/− de ${sg(pire.pm).replace(',0', '')} alors que l'équipe est à ${sg(diffEq).replace(',0', '')}. À recouper avec la vidéo : les joueurs présents ne sont notés que sur ${S.couv.ok} des ${S.couv.tot} buts encaissés.`]);
   if (S.detail.length) {
-    const faibles = S.detail.filter(d => d.et >= 20 && d.eg / d.et < 0.45), e = S.enga.filter(x => x.n >= 15).sort((a, b) => b.g / b.n - a.g / a.n);
-    if (faibles.length && e.length >= 2) A.push(['Engagements', `${faibles.length} match(s) sur ${S.detail.length} sous 45 % (${faibles.map(d => `${pct(d.eg, d.et)} contre ${D.eq[d.j.adv].nom_court}`).join(', ')}). ${nomJ(e[0].id)} gagne ${pct(e[0].g, e[0].n)} de ses mises en jeu, ${nomJ(e[e.length - 1].id)} ${pct(e[e.length - 1].g, e[e.length - 1].n)} : répartir les engagements clés en conséquence.`]);
+    // engagements : chiffres d'équipe seulement (saisis sur une partie des matchs)
+    const faibles = S.detail.filter(d => d.et >= 20 && d.eg / d.et < 0.45);
+    if (faibles.length >= 2) A.push(['Engagements', `${faibles.length} match(s) sur ${S.detail.length} saisis sous 45 % de mises en jeu gagnées (${faibles.map(d => `${pct(d.eg, d.et)} contre ${D.eq[d.j.adv].nom_court}`).join(', ')}). Pistes : soutien des ailiers sur les palets libres, mises en jeu en zone défensive.`]);
     const sec = S.joueurs.filter(p => p.tirs >= 10 && p.bDet === 0);
-    if (sec.length) A.push(['Finition', `${liste(sec.map(p => `${nomJ(p.id)} : ${p.tirs} tirs cadrés sans but`))}. À regarder : d'où partent ces tirs et s'il y a du trafic devant le gardien.`]);
+    if (sec.length) A.push(['Finition', `${sec.length > 1 ? sec.length + ' joueurs tirent' : 'Un joueur tire'} beaucoup sans marquer (${sec.reduce((s, p) => s + p.tirs, 0)} tirs cadrés sans but au total). À regarder : d'où partent ces tirs et s'il y a du trafic devant le gardien.`]);
   }
   return A;
 }
@@ -223,7 +223,7 @@ function preconisations(O, M) {
   if (arr.length) R.push(['Arrivées en cours de saison', arr.map(a => phraseArrivee(O, a)).join(' ')]);
   const ab = absences(O);
   if (ab.length) R.push(['Absents à leur dernier match', `${liste(ab.map(a => `${nomJ(a.id)} (${a.manq} match(s) manqué(s), ${(() => { const p = S.joueurs.find(x => x.id === a.id); return p ? `${p.b + p.a} pts en ${p.mj} matchs` : ''; })()})`))}. Cause non publiée (blessure, suspension ou choix) : à vérifier avant le match.`]);
-  if (P.S.enga.length) { const e = P.S.enga.filter(x => x.n >= 15).sort((a, b) => b.g / b.n - a.g / a.n)[0]; if (e) R.push(['Engagements clés', `Mises en jeu défensives et fins de période : ${nomJ(e.id)} est le plus fiable de ${nB} (${pct(e.g, e.n)} sur ${e.n}).`]); }
+  if (P.S.enga.length) { const e = P.S.enga.filter(x => x.n >= 15).sort((a, b) => b.g / b.n - a.g / a.n)[0]; if (e) R.push(['Engagements clés', `Mises en jeu défensives et fins de période : les confier au centre le plus fiable de ${nB} (${pct(e.g, e.n)} sur ${e.n}).`]); }
   const H = historique(O).cont;
   if (H.now && H.buts) R.push(['Ce que vaut l\'historique', `${H.restes} des ${H.now} joueurs étaient déjà au club en ${sais(H.prec)} et pesaient ${pct(H.butsRestes, H.buts)} des buts : ${H.butsRestes / H.buts < 0.4 ? 'l\'équipe a beaucoup changé, se fier d\'abord aux matchs de cette saison.' : 'les tendances de la saison passée restent parlantes.'}`]);
   return R;

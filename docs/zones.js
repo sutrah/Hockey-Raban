@@ -103,10 +103,46 @@ window.ZonesTir = (function () {
     el.innerHTML = `<h2>Zones de tir <span class="badge b-p">partiel</span> <small class="muted">vidéo</small></h2>
       <div class="zt-c">${[A.length && mini(A, `Où ${nom} marque`), C.length && mini(C, `Où ${nom} encaisse`)].filter(Boolean).join('')}</div>${bloc(r)}${pied(A.length + C.length, data.maj)}`;
   }
+  // axes de progression de notre équipe d'après les buts placés (sans nommer de joueur) ; recalculés à chaque publication
+  function axes(data, ab) {
+    const C = buts(data, ab, 'encaisses'), E = buts(data, ab, 'marques'), tous = data.matchs.flatMap(m => m.buts.filter(b => b.distance != null));
+    const r = [], PC = profil(C), PE = profil(E), PT = profil(tous);
+    const connue = L => L.filter(b => b.action && b.action !== 'autre'), part = (a, b) => b ? a / b : 0;
+    const direct = L => connue(L).filter(b => b.action === 'tir direct').length, devant = L => connue(L).filter(b => b.action === 'rebond' || b.action === 'déviation').length;
+    const per = p => p === 1 ? '1er' : p + 'e';
+    if (PC.n >= MIN) {
+      const ac = connue(C).length, dC = direct(C), at = connue(tous).length, dT = direct(tous);
+      if (ac >= 8 && part(dC, ac) >= .65 && part(dC, ac) > part(dT, at) + .1) {
+        const poignet = C.filter(b => /poignet/.test(b.geste || '')).length, gk = C.filter(b => b.geste).length;
+        r.push(['Buts encaissés sur tir direct', `${dC} des ${ac} buts encaissés dont l'action est connue viennent d'un tir direct, sans rebond ni passe juste avant (${pc(dC, ac)} %, contre ${pc(dT, at)} % sur l'ensemble des buts placés)${gk >= 6 ? `, ${poignet} sur ${gk} au tir du poignet` : ''}. Pistes : pression sur le porteur avant qu'il arme, fermer les lignes de tir, placement et angle du gardien.`]);
+      }
+      if (PC.proche / PC.n >= Math.max(.6, PT.proche / PT.n + .05)) r.push(['Protéger l\'enclave', `${pc(PC.proche, PC.n)} % des buts encaissés partent de moins de 9 m dans l'axe (${PC.proche} sur ${PC.n}), contre ${pc(PT.proche, PT.n)} % sur l'ensemble des buts placés. Pistes : sortir le joueur adverse du devant de cage, couvrir le slot plutôt que le porteur.`]);
+      if (PC.loin / PC.n >= .25) {
+        const ec = C.filter(b => b.distance >= 10 && b.ecran).length;
+        r.push(['Buts encaissés de loin', `${PC.loin} des ${PC.n} buts encaissés partent de 10 m ou plus (${pc(PC.loin, PC.n)} %, ${pc(PT.loin, PT.n)} % sur l'ensemble des buts placés)${ec ? `, dont ${ec} avec un écran` : ''}. Pistes : bloquer les tirs de la ligne bleue, dégager la vue du gardien.`]);
+      }
+      if (PC.act >= 8 && PC.rebond / PC.act >= .25) r.push(['Rebonds', `${PC.rebond} des ${PC.act} buts encaissés (action connue) viennent d'un rebond : contrôle des rebonds par le gardien, dégagement immédiat de la zone devant la cage.`]);
+      if (PC.act >= 8 && PC.reception / PC.act >= .3) r.push(['Passes vers l\'enclave', `${PC.reception} des ${PC.act} buts encaissés (action connue) sont des tirs sur réception : rester entre le passeur et l'enclave, surveiller le côté faible.`]);
+      const tm = Math.max(...PC.tiers), tp = PC.tiers.indexOf(tm) + 1;
+      if (PC.n >= 10 && tm / PC.n >= .4) r.push([`Buts encaissés au ${per(tp)} tiers`, `${tm} des ${PC.n} buts encaissés placés sur la vidéo tombent au ${per(tp)} tiers (${PC.tiers.map((x, i) => `${per(i + 1)} : ${x}`).join(', ')}).` + (tp === 3 ? ' Pistes : présences plus courtes et rotation des lignes en fin de match, gestion du score.' : tp === 2 ? ' Au 2e tiers, le banc est loin de la zone défensive : changements rapides, ne pas changer en zone défensive.' : ' Pistes : entrée dans le match, premières présences.')]);
+      const cg = PC.gaucheG, cd = PC.droiteG;
+      if (cg + cd >= 12 && Math.max(cg, cd) >= 2 * Math.min(cg, cd)) r.push([`Côté ${cg > cd ? 'gauche' : 'droit'} du gardien`, `${Math.max(cg, cd)} buts encaissés à sa ${cg > cd ? 'gauche' : 'droite'} contre ${Math.min(cg, cd)} de l'autre côté (vu du gardien) : à travailler avec le gardien.`]);
+    }
+    if (PE.n >= MIN) {
+      const ae = connue(E).length, dv = devant(E);
+      if (PE.proche / PE.n < .5) r.push(['Aller davantage au filet', `Seulement ${pc(PE.proche, PE.n)} % des buts marqués partent de moins de 9 m dans l'axe (${pc(PT.proche, PT.n)} % sur l'ensemble des buts placés).`]);
+      if (ae >= 10 && part(dv, ae) < .15) r.push(['Présence devant le gardien', `${dv} des ${ae} buts marqués (action connue) viennent d'un rebond ou d'une déviation : suivre les tirs, mettre un joueur devant la cage.`]);
+      if (PE.n >= 15 && PE.loin / PE.n < .1) r.push(['Tirer de loin plus souvent', `${PE.loin} des ${PE.n} buts marqués partent de 10 m ou plus : les tirs de la ligne bleue avec du trafic devant sont peu exploités.`]);
+      const tmin = Math.min(...PE.tiers), tq = PE.tiers.indexOf(tmin) + 1;
+      if (PE.n >= 15 && tmin / PE.n <= .2) r.push([`Peu de buts marqués au ${per(tq)} tiers`, `${PE.tiers.map((x, i) => `${per(i + 1)} : ${x}`).join(', ')} (buts marqués placés sur la vidéo).`]);
+    }
+    const resume = PE.n >= MIN ? `Attaque : ${pc(PE.proche, PE.n)} % des ${PE.n} buts marqués partent de moins de 9 m dans l'axe, ${devant(E)} viennent d'un rebond ou d'une déviation, ${PE.loin} de 10 m ou plus.` : '';
+    return { axes: r, resume, n: PC.n + PE.n, maj: data.maj };
+  }
   let cache = null;
   function donnees() {
     if (!cache) cache = fetch('data/buts.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
     return cache;
   }
-  return { fiche, equipe, donnees };
+  return { fiche, equipe, donnees, axes };
 })();

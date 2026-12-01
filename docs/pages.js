@@ -66,7 +66,8 @@ function pageEquipe(ab) {
       h += `<div class="card">${h2('Analyse : où se situe notre équipe', 'mesuré', n + ' matchs')}${rangs(comparer(T), e.nom_court)}
         <details class="sous"><summary>Ce que disent les chiffres, en détail</summary><ul class="keys">${tendances(T).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details></div>
         <div class="card">${h2('Axes de progression', 'déduit')}${ax.length ? cartes(ax, 'a', true) : '<p class="muted">Aucun point faible net dans les chiffres pour l\'instant.</p>'}
-        <p class="note">Ils indiquent où regarder, pas la cause : à confirmer à la vidéo et à l'entraînement.</p></div>`;
+        <div id="ax-video"></div>
+        <p class="note">Ils indiquent où regarder, pas la cause : à confirmer à la vidéo et à l'entraînement. Recalculés à chaque nouveau match et à chaque but placé.</p></div>`;
     } else {
       const k = pointsCles(T);
       h += `<div class="card">${h2('Face à ' + esc(e.nom_court) + ' : l\'essentiel', 'déduit')}${blocPoints(k)}<p style="margin:12px 0 0">${lienFiche(T)}</p></div>
@@ -99,8 +100,9 @@ function pageEquipe(ab) {
       <div>${S.duos.length ? table(['Duo (buteur et passeur)', 'Buts ensemble'], S.duos.map(d => [`${esc(D.j[d.a])} + ${esc(D.j[d.b])}`, d.n]), ['', 'n']) : '<p class="muted">Pas encore assez de buts.</p>'}</div></div>`, false, 'mesuré');
     h += pli('Gardiens', table(['Gardien', 'Titulaire', 'Minutes', 'Buts enc.', 'Moy. / match', '% arrêts', 'Tirs reçus', 'Saisons précédentes en D2'], S.gardiens.map(g => [esc(D.j[g.id]), g.tit, Math.round(g.sec / 60), g.enc, g.sec ? (g.enc * 3600 / g.sec).toFixed(2) : '–',
       g.tirs ? (100 * g.tirs / (g.tirs + g.encDet)).toFixed(1) + ' %' : '–', g.tirs ? g.tirs + g.encDet : '–', passe(g.id, true)]), ['', 'n', 'n', 'n', 'n', 'n', 'n', '']) + `<p class="note">% d'arrêts : seulement sur les ${S.detail.length} match(s) où les tirs sont saisis.</p>`, false, 'partiel', `tirs sur ${S.detail.length}/${n} matchs`);
+    // notre équipe : engagements par match seulement (pas de taux par joueur, demande du staff) ; adversaires : qui prend les mises en jeu
     if (det) h += pli('Tirs et engagements', `<div class="grid2"><div>${table(['Date', 'Adversaire', 'Tirs pour', 'Tirs contre', 'Engagements gagnés'], S.detail.map(d => [dateFr(d.j.m.date), lienEq(d.j.adv), d.tp, d.tc, `${d.eg}/${d.et} (${pct(d.eg, d.et)})`]), ['', '', 'n', 'n', 'n'])}</div>
-      <div>${table(['Joueur', 'Gagnés', 'Joués', '%'], S.enga.map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div></div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
+      ${nous ? '' : `<div>${table(['Joueur', 'Gagnés', 'Joués', '%'], S.enga.map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div>`}</div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
   } else if (tous.length) h += `<div class="card"><p class="muted">Aucun match pour ce filtre.</p></div>`;
 
   if (!nous) {
@@ -269,6 +271,19 @@ function monterZones(ab) {
     ZonesTir.fiche(el, d, D.eq[me].abreviation, D.eq[me].nom_court, O, D.ab[O] ? D.ab[O].nom_court : O);
   });
 }
+// axes de progression tirés des buts placés sur la vidéo (buts marqués et encaissés de notre équipe)
+function monterAxesVideo() {
+  const el = $('#ax-video');
+  if (!el || !window.ZonesTir || !ZonesTir.axes) return;
+  ZonesTir.donnees().then(d => {
+    if (!d || !document.body.contains(el)) return;
+    const z = ZonesTir.axes(d, D.eq[moi()].abreviation);
+    if (!z.n) return;
+    el.innerHTML = `<h3 style="margin:14px 0 6px">D'après les buts placés sur la vidéo <span class="badge b-p">partiel</span></h3>
+      ${z.axes.length ? cartes(z.axes, 'a', true) : '<p class="muted">Rien de net dans la position des buts pour l\'instant.</p>'}
+      ${z.resume ? `<p class="note">${esc(z.resume)}</p>` : ''}<p class="note">${z.n} buts placés à la main sur la vidéo, mis à jour le ${esc(z.maj)}.</p>`;
+  });
+}
 function monterForecheck(ab) {
   let el = $('#forecheck');
   if (!el && ab && D.ab[ab]) {                          // fiche équipe : encart ajouté avant « Lignes probables »
@@ -326,6 +341,7 @@ function route(garder) {
   if (page === 'video') monterTirs();
   if (page === 'classements') montrerClassements();
   if (page === 'fiche' || page === 'equipe') monterZones(page === 'equipe' ? ab : '');
+  if (page === 'equipe') monterAxesVideo();
   if (page === 'fiche' || page === 'equipe' || page === 'forecheck') monterForecheck(page === 'fiche' ? '' : (page === 'forecheck' ? arg.toUpperCase() : ab));
   const cur = page === 'equipe' ? (ab === ME ? 'equipe' : '') : page;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));

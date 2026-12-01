@@ -100,9 +100,9 @@ function pageEquipe(ab) {
       <div>${S.duos.length ? table(['Duo (buteur et passeur)', 'Buts ensemble'], S.duos.map(d => [`${esc(D.j[d.a])} + ${esc(D.j[d.b])}`, d.n]), ['', 'n']) : '<p class="muted">Pas encore assez de buts.</p>'}</div></div>`, false, 'mesuré');
     h += pli('Gardiens', table(['Gardien', 'Titulaire', 'Minutes', 'Buts enc.', 'Moy. / match', '% arrêts', 'Tirs reçus', 'Saisons précédentes en D2'], S.gardiens.map(g => [esc(D.j[g.id]), g.tit, Math.round(g.sec / 60), g.enc, g.sec ? (g.enc * 3600 / g.sec).toFixed(2) : '–',
       g.tirs ? (100 * g.tirs / (g.tirs + g.encDet)).toFixed(1) + ' %' : '–', g.tirs ? g.tirs + g.encDet : '–', passe(g.id, true)]), ['', 'n', 'n', 'n', 'n', 'n', 'n', '']) + `<p class="note">% d'arrêts : seulement sur les ${S.detail.length} match(s) où les tirs sont saisis.</p>`, false, 'partiel', `tirs sur ${S.detail.length}/${n} matchs`);
-    // notre équipe : engagements par match seulement (pas de taux par joueur, demande du staff) ; adversaires : qui prend les mises en jeu
+    // mises en jeu par joueur : tableau gardé (meilleur % d'abord) ; les noms ne sont pas repris dans les axes de progression
     if (det) h += pli('Tirs et engagements', `<div class="grid2"><div>${table(['Date', 'Adversaire', 'Tirs pour', 'Tirs contre', 'Engagements gagnés'], S.detail.map(d => [dateFr(d.j.m.date), lienEq(d.j.adv), d.tp, d.tc, `${d.eg}/${d.et} (${pct(d.eg, d.et)})`]), ['', '', 'n', 'n', 'n'])}</div>
-      ${nous ? '' : `<div>${table(['Joueur', 'Gagnés', 'Joués', '%'], S.enga.map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div>`}</div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
+      <div>${table(['Joueur', 'Gagnés', 'Joués', '%'], [...S.enga].sort((a, b) => b.g / b.n - a.g / a.n || b.n - a.n).map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div></div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
   } else if (tous.length) h += `<div class="card"><p class="muted">Aucun match pour ce filtre.</p></div>`;
 
   if (!nous) {

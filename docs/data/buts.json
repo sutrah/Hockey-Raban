@@ -1,5 +1,5 @@
 {
- "maj": "02/12/2026 21:30",
+ "maj": "02/12/2026 21:36",
  "matchs": [
   {
    "id": 84359,
@@ -3911,8 +3911,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 7.0,
+     "prof": 7.04,
+     "lat": -0.12,
+     "angle": 1,
+     "marge": 0.9,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -3927,8 +3933,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.1,
+     "prof": 3.87,
+     "lat": -1.35,
+     "angle": 19,
+     "marge": 1.4,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -3943,8 +3955,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.5,
+     "prof": 2.15,
+     "lat": -1.29,
+     "angle": 31,
+     "marge": 1.0,
+     "margeD": 0.9,
+     "ajuste": false
     },
     {
      "n": 4,

@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta http-equiv="Cache-Control" content="no-cache">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hockey Raban – D2</title>
-<link rel="stylesheet" href="style.css?v=202611290927">
-<link rel="stylesheet" href="tirs.css?v=202611290927">
 </head>
 <body>
 <header class="top">
@@ -28,14 +28,29 @@
   <span id="maj"></span> · Source : feuilles de match FFHG (hockeyfrance.com)
 </footer>
 <div id="tip" role="tooltip" hidden></div>
-<script src="vendor/sql-wasm.js?v=202611290927"></script>
-<script src="app.js?v=202611290927"></script>
-<script src="analyse.js?v=202611290927"></script>
-<script src="visuels.js?v=202611290927"></script>
-<script src="tirs.js?v=202611290927"></script>
-<script src="zones.js?v=202611290927"></script>
-<script src="forecheck.js?v=202611290927"></script>
-<script src="classements.js?v=202611290927"></script>
-<script src="pages.js?v=202611290927"></script>
+<script>
+/* Toujours la dernière version : version.json n'est jamais pris dans le cache du navigateur ; son numéro change à chaque
+   publication et sert à appeler les feuilles de style et les scripts (un nouveau numéro = un nouveau fichier pour le navigateur). */
+(async () => {
+  let v = String(Date.now());
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) v = String((await r.json()).v || v);
+  } catch (e) { /* hors ligne : numéro du moment, donc fichiers relus */ }
+  window.VERSION_SITE = v;
+  for (const c of ['style.css', 'tirs.css']) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = c + '?v=' + v;
+    document.head.append(l);
+  }
+  for (const s of ['vendor/sql-wasm.js', 'app.js', 'analyse.js', 'visuels.js', 'tirs.js', 'zones.js', 'forecheck.js', 'classements.js', 'pages.js']) {
+    await new Promise(ok => {                         // dans l'ordre : chaque script attend le précédent
+      const e = document.createElement('script');
+      e.src = s + '?v=' + v; e.onload = ok; e.onerror = ok;
+      document.body.append(e);
+    });
+  }
+})();
+</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
- "maj": "01/12/2026 10:21",
+ "maj": "02/12/2026 19:11",
  "matchs": [
   {
    "id": 84359,
@@ -780,11 +780,17 @@
      "situation": "SUP2",
      "numero": "82",
      "geste": "",
-     "action": "",
+     "action": "rebond",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 3.0,
+     "prof": 1.4,
+     "lat": -2.7,
+     "angle": 63,
+     "marge": 1.3,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -796,11 +802,17 @@
      "situation": "EG",
      "numero": "19",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 7.0,
+     "prof": 6.35,
+     "lat": 2.85,
+     "angle": 24,
+     "marge": 0.8,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -812,11 +824,17 @@
      "situation": "EG",
      "numero": "14",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.1,
+     "prof": 2.06,
+     "lat": -0.5,
+     "angle": 14,
+     "marge": 1.1,
+     "margeD": 0.8,
+     "ajuste": false
     },
     {
      "n": 4,
@@ -828,11 +846,17 @@
      "situation": "SUP1",
      "numero": "91",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 11.4,
+     "prof": 8.84,
+     "lat": 7.2,
+     "angle": 39,
+     "marge": 0.5,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 5,
@@ -847,8 +871,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.1,
+     "prof": 2.08,
+     "lat": -0.04,
+     "angle": 1,
+     "marge": 0.9,
+     "margeD": 0.6,
+     "ajuste": false
     }
    ]
   },
@@ -875,11 +905,17 @@
      "situation": "SUP1",
      "numero": "22",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 8.8,
+     "prof": 4.36,
+     "lat": 7.63,
+     "angle": 60,
+     "marge": 1.3,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -891,11 +927,17 @@
      "situation": "EG",
      "numero": "27",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.8,
+     "prof": 4.42,
+     "lat": 1.83,
+     "angle": 22,
+     "marge": 1.0,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -906,12 +948,18 @@
      "gardien": "TRICOCHE Trystan",
      "situation": "EG",
      "numero": "8",
-     "geste": "",
+     "geste": "tir du poignet",
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.3,
+     "prof": 3.21,
+     "lat": 2.8,
+     "angle": 41,
+     "marge": 1.1,
+     "margeD": 0.3,
+     "ajuste": false
     },
     {
      "n": 4,
@@ -923,11 +971,17 @@
      "situation": "EG",
      "numero": "22",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 14.0,
+     "prof": 11.34,
+     "lat": 8.14,
+     "angle": 36,
+     "marge": 0.5,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 5,
@@ -939,11 +993,17 @@
      "situation": "EG",
      "numero": "13",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.5,
+     "prof": 3.82,
+     "lat": -2.46,
+     "angle": 33,
+     "marge": 0.9,
+     "margeD": 0.3,
+     "ajuste": false
     },
     {
      "n": 6,
@@ -955,11 +1015,17 @@
      "situation": "EG",
      "numero": "63",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 12.3,
+     "prof": 9.13,
+     "lat": -8.19,
+     "angle": 42,
+     "marge": 0.5,
+     "margeD": 0.5,
+     "ajuste": false
     },
     {
      "n": 7,
@@ -974,8 +1040,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 13.2,
+     "prof": 9.36,
+     "lat": 9.36,
+     "angle": 45,
+     "marge": 1.5,
+     "margeD": 0.9,
+     "ajuste": false
     }
    ]
   },
@@ -2377,8 +2449,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.3,
+     "prof": 4.16,
+     "lat": -0.99,
+     "angle": 13,
+     "marge": 0.9,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -2393,8 +2471,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 1.5,
+     "prof": -0.23,
+     "lat": 1.5,
+     "angle": 99,
+     "marge": 0.9,
+     "margeD": 0.4,
+     "ajuste": false
     }
    ]
   },
@@ -2440,8 +2524,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.3,
+     "prof": 2.29,
+     "lat": -0.4,
+     "angle": 10,
+     "marge": 1.0,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -2456,8 +2546,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 11.4,
+     "prof": 10.99,
+     "lat": 2.97,
+     "angle": 15,
+     "marge": 1.1,
+     "margeD": 0.2,
+     "ajuste": false
     },
     {
      "n": 4,
@@ -2469,11 +2565,17 @@
      "situation": "EG",
      "numero": "21",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 4.1,
+     "prof": 3.28,
+     "lat": 2.5,
+     "angle": 37,
+     "marge": 1.1,
+     "margeD": 0.3,
+     "ajuste": false
     }
    ]
   },
@@ -2931,8 +3033,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 7.3,
+     "prof": 7.13,
+     "lat": 1.48,
+     "angle": 12,
+     "marge": 0.8,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -3026,8 +3134,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 6.0,
+     "prof": 0.58,
+     "lat": -5.98,
+     "angle": 84,
+     "marge": 0.9,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -3855,8 +3969,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 3.5,
+     "prof": 2.34,
+     "lat": 2.63,
+     "angle": 48,
+     "marge": 1.1,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -3871,8 +3991,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 10.3,
+     "prof": 9.4,
+     "lat": -4.16,
+     "angle": 24,
+     "marge": 0.6,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 4,
@@ -3915,11 +4041,17 @@
      "situation": "SUP1",
      "numero": "22",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 6.8,
+     "prof": 2.56,
+     "lat": 6.35,
+     "angle": 68,
+     "marge": 1.3,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -3931,11 +4063,17 @@
      "situation": "EG",
      "numero": "5",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 1.9,
+     "prof": 1.92,
+     "lat": 0.21,
+     "angle": 6,
+     "marge": 0.8,
+     "margeD": 0.5,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -3950,8 +4088,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.7,
+     "prof": 1.77,
+     "lat": -2.07,
+     "angle": 49,
+     "marge": 1.0,
+     "margeD": 0.4,
+     "ajuste": false
     },
     {
      "n": 4,
@@ -3963,11 +4107,17 @@
      "situation": "SUP1",
      "numero": "22",
      "geste": "",
-     "action": "",
+     "action": "sur réception (one-timer)",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 9.9,
+     "prof": 6.27,
+     "lat": 7.71,
+     "angle": 51,
+     "marge": 0.6,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 5,
@@ -3982,8 +4132,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 1.7,
+     "prof": 1.58,
+     "lat": -0.58,
+     "angle": 20,
+     "marge": 0.8,
+     "margeD": 0.7,
+     "ajuste": false
     },
     {
      "n": 6,
@@ -4529,8 +4685,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 10.2,
+     "prof": 9.16,
+     "lat": -4.46,
+     "angle": 26,
+     "marge": 0.7,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -4545,8 +4707,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.7,
+     "prof": 1.97,
+     "lat": -1.88,
+     "angle": 44,
+     "marge": 1.1,
+     "margeD": 1.0,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -4561,8 +4729,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 1.4,
+     "prof": 0.53,
+     "lat": 1.3,
+     "angle": 68,
+     "marge": 1.1,
+     "margeD": 1.0,
+     "ajuste": false
     }
    ]
   },
@@ -4588,12 +4762,18 @@
      "gardien": "MELIN Gaëtan",
      "situation": "EG",
      "numero": "5",
-     "geste": "",
+     "geste": "tir frappé (slap)",
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 11.1,
+     "prof": 10.05,
+     "lat": -4.62,
+     "angle": 25,
+     "marge": 0.7,
+     "margeD": 0.5,
+     "ajuste": false
     }
    ]
   }

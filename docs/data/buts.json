@@ -1,5 +1,5 @@
 {
- "maj": "02/12/2026 21:36",
+ "maj": "02/12/2026 22:09",
  "matchs": [
   {
    "id": 84359,
@@ -1921,8 +1921,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 10.1,
+     "prof": 7.65,
+     "lat": 6.52,
+     "angle": 40,
+     "marge": 0.6,
+     "margeD": 0.6,
+     "ajuste": false
     }
    ]
   },
@@ -1952,8 +1958,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 8.3,
+     "prof": 8.19,
+     "lat": -1.39,
+     "angle": 10,
+     "marge": 0.9,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 2,
@@ -1965,11 +1977,17 @@
      "situation": "EG",
      "numero": "22",
      "geste": "",
-     "action": "",
+     "action": "déviation",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 2.5,
+     "prof": 1.76,
+     "lat": -1.71,
+     "angle": 44,
+     "marge": 1.0,
+     "margeD": 0.9,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -1981,11 +1999,17 @@
      "situation": "SUP1",
      "numero": "60",
      "geste": "",
-     "action": "",
+     "action": "tir direct",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 12.4,
+     "prof": 12.4,
+     "lat": 0.46,
+     "angle": 2,
+     "marge": 0.8,
+     "margeD": 0.4,
+     "ajuste": false
     }
    ]
   },
@@ -3228,8 +3252,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 11.1,
+     "prof": 8.72,
+     "lat": 6.93,
+     "angle": 38,
+     "marge": 0.7,
+     "margeD": 0.6,
+     "ajuste": false
     },
     {
      "n": 3,
@@ -4133,8 +4163,14 @@
      "action": "",
      "ecran": false,
      "devie": false,
-     "valide": false,
-     "distance": null
+     "valide": true,
+     "distance": 11.4,
+     "prof": 11.28,
+     "lat": -1.7,
+     "angle": 9,
+     "marge": 0.8,
+     "margeD": 0.3,
+     "ajuste": false
     }
    ]
   },

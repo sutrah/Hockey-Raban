@@ -11,6 +11,9 @@ window.TirsBrest = function (el, data) {
   const tiers = p => p > 3 ? 'Prol.' : 'P' + p;
   const SIT = [['EG', 'Égalité', '#c62828'], ['SUP', 'Supériorité du tireur', '#d97000'], ['INF', 'Infériorité du tireur', '#7b1fa2']];
   const sit = b => SIT.find(s => (b.situation || '').startsWith(s[0])) || SIT[0];
+  // côté du tir vu du GARDIEN (carte : cage en haut, lat > 0 = droite de la carte = gauche du gardien) ; axe = moins de 1,5 m du centre
+  const COTES = [['g', 'Gauche du gardien'], ['c', 'Axe'], ['d', 'Droite du gardien']];
+  const cote = b => b.lat == null ? null : Math.abs(b.lat) <= 1.5 ? 'c' : b.lat > 0 ? 'g' : 'd';
   // plusieurs analyses possibles (buts encaissés par Brest, marqués par Luxembourg…) : une seule affichée à la fois
   const cle = m => { const a = m.analyse || { equipe: 'BRE', nom: 'BREST', sens: 'encaisses' }; return a.equipe + '|' + a.sens; };
   const AN = [...new Map(data.matchs.map(m => [cle(m), m.analyse || { equipe: 'BRE', nom: 'BREST', sens: 'encaisses' }])).entries()];
@@ -29,7 +32,7 @@ window.TirsBrest = function (el, data) {
   el.innerHTML = `<div class="tb"><h1>${titreAn(EQ)} : d’où partent les tirs</h1>
   <p class="sub">Saison 2026-27. Chaque point est le départ du tir, la cage ${EQ.sens === 'marques' ? 'visée' : 'de ' + NE} est en haut.</p>
   <div class="tb-f">${AN.length > 1 ? `<label>Analyse<select data-an>${AN.map(x => `<option value="${x[0]}"${x[0] === A[0] ? ' selected' : ''}>${titreAn(x[1])}</option>`).join('')}</select></label>` : ''}${sel('match', 'Match', data.matchs.map(m => [m.id, `${jj(m.date)} ${m.domicile ? NE + ' – ' + adv(m) : adv(m) + ' – ' + NE}${m.buts.some(b => b.distance != null) ? '' : ' (à placer)'}`]))}
-  ${sel('lieu', 'Lieu', [['d', 'Domicile'], ['e', 'Extérieur']])}${sel('per', 'Tiers', [[1, '1er'], [2, '2e'], [3, '3e'], [4, 'Prolongation']])}
+  ${sel('lieu', 'Lieu', [['d', 'Domicile'], ['e', 'Extérieur']])}${sel('cote', 'Côté', COTES)}${sel('per', 'Tiers', [[1, '1er'], [2, '2e'], [3, '3e'], [4, 'Prolongation']])}
   ${sel('sit', 'Situation', SIT.map(s => [s[0], s[1]]))}${sel('gar', 'Gardien', uniq('gardien').map(g => [g, g]))}
   ${sel('ges', 'Geste', uniq('geste').map(g => [g, g]))}${sel('act', 'Action', uniq('action').map(g => [g, g]))}
   <button type="button" data-raz>Effacer les filtres</button></div>
@@ -101,8 +104,13 @@ window.TirsBrest = function (el, data) {
   const num = b => V.match ? b.n : b.num;
   function rendre() {
     cacher();
-    const F = tous.filter(b => (!V.match || String(b.m.id) === V.match) && (!V.lieu || b.m.domicile === (V.lieu === 'd')) && (!V.per || b.periode === +V.per)
+    const F0 = tous.filter(b => (!V.match || String(b.m.id) === V.match) && (!V.lieu || b.m.domicile === (V.lieu === 'd')) && (!V.per || b.periode === +V.per)
       && (!V.sit || sit(b)[0] === V.sit) && (!V.gar || b.gardien === V.gar) && (!V.ges || b.geste === V.ges) && (!V.act || b.action === V.act));
+    const F = F0.filter(b => !V.cote || cote(b) === V.cote);
+    // répartition gauche / axe / droite (vu du gardien) sur les buts placés, avec les autres filtres
+    const P0 = F0.filter(b => b.distance != null), nc = k => P0.filter(b => cote(b) === k).length;
+    const pcc = k => P0.length ? Math.round(100 * nc(k) / P0.length) + ' %' : '–';
+    const medc = k => { const d = P0.filter(b => cote(b) === k).map(b => b.distance).sort((a, b) => a - b), n = d.length; return n ? fr(n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2) + ' m' : '–'; };
     const choisis = [...el.querySelectorAll('[data-f]')].filter(s => s.value).map(s => s.closest('label').firstChild.textContent + ' : ' + s.selectedOptions[0].text);
     $('.tb-imp').textContent = 'Filtres : ' + (choisis.length ? choisis.join(' · ') : 'aucun (tous les buts)');
     const L = F.filter(b => b.distance != null), d = L.map(b => b.distance).sort((a, b) => a - b), k = d.length;
@@ -110,12 +118,13 @@ window.TirsBrest = function (el, data) {
     $('.tb-t').innerHTML = `<div class="tiles"><div class="tile"><b>${k} <small style="display:inline">sur ${F.length}</small></b><span>buts placés sur la carte</span></div>
     <div class="tile"><b>${med == null ? '–' : fr(med) + ' m'}</b><span>distance médiane à la cage</span></div>
     <div class="tile"><b>${k ? pres + ' sur ' + k : '–'}</b><span>à moins de 5 m</span></div>
-    <div class="tile"><b>${L.filter(b => b.action === 'rebond').length} / ${L.filter(b => /réception/.test(b.action || '')).length}</b><span>rebonds / sur réception</span></div></div>`;
+    <div class="tile"><b>${L.filter(b => b.action === 'rebond').length} / ${L.filter(b => /réception/.test(b.action || '')).length}</b><span>rebonds / sur réception</span></div>
+    <div class="tile"><b>${nc('g')} · ${nc('c')} · ${nc('d')}</b><span>gauche · axe · droite du gardien</span><small>${pcc('g')} · ${pcc('c')} · ${pcc('d')} — distance médiane ${medc('g')} · ${medc('c')} · ${medc('d')}</small></div></div>`;
     $('.tb-r').innerHTML = patinoire(L);
-    $('.tb-l').innerHTML = k ? `<div class="scroll"><table><thead><tr><th>N°</th>${V.match ? '' : '<th>Match</th>'}<th>Chrono</th><th>Buteur</th><th class="n">Distance</th><th class="n">Angle</th><th>Situation</th><th>Geste</th><th>Action</th></tr></thead><tbody>` +
+    $('.tb-l').innerHTML = k ? `<div class="scroll"><table><thead><tr><th>N°</th>${V.match ? '' : '<th>Match</th>'}<th>Chrono</th><th>Buteur</th><th class="n">Distance</th><th class="n">Angle</th><th>Côté</th><th>Situation</th><th>Geste</th><th>Action</th></tr></thead><tbody>` +
       L.map(b => `<tr data-n="${b.num}" tabindex="0"><td><i class="tb-p" style="background:${sit(b)[2]}">${num(b)}</i></td>${V.match ? '' : `<td>${jj(b.m.date)} ${esc(adv(b.m))} <small class="muted">${b.m.domicile ? 'dom.' : 'ext.'}</small></td>`}
       <td>${tiers(b.periode)} ${hm(b.reste)}</td><td>${esc(b.buteur)}</td><td class="n">${fr(b.distance)} m${b.ajuste ? ' *' : ` <small class="muted">± ${fr(b.margeD)}</small>`}</td><td class="n">${b.angle}°</td>
-      <td>${sit(b)[1]}</td><td>${esc(b.geste) || '<span class="muted">–</span>'}</td><td>${esc(b.action) || '<span class="muted">–</span>'}${b.ecran ? ', écran' : ''}${b.devie ? ', dévié' : ''}</td></tr>`).join('') +
+      <td>${{ g: 'gauche', c: 'axe', d: 'droite' }[cote(b)] || ''}</td><td>${sit(b)[1]}</td><td>${esc(b.geste) || '<span class="muted">–</span>'}</td><td>${esc(b.action) || '<span class="muted">–</span>'}${b.ecran ? ', écran' : ''}${b.devie ? ', dévié' : ''}</td></tr>`).join('') +
       `</tbody></table></div>${L.some(b => b.ajuste) ? '<p class="note">* position ajustée à la main</p>' : ''}` : '<p class="muted">Aucun but placé pour ces filtres.</p>';
     el.querySelectorAll('.tb-v [data-n]').forEach(e => {
       const on = v => el.querySelectorAll(`.tb-v [data-n="${e.dataset.n}"]`).forEach(q => q.classList.toggle('vu', v));

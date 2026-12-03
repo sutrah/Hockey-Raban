@@ -1,5 +1,5 @@
 {
- "maj": "02/12/2026 22:09",
+ "maj": "03/12/2026 20:58",
  "equipes": {
   "LUX": {
    "matchs": [
@@ -143,6 +143,150 @@
     "attente en zone neutre": {
      "n": 1,
      "perte": 1
+    }
+   }
+  },
+  "ROC": {
+   "matchs": [
+    {
+     "id": 84399,
+     "date": "2026-11-28",
+     "adversaire": "ÉVRY-VIRY",
+     "n": 100
+    }
+   ],
+   "n": 100,
+   "systemes": [
+    [
+     "2-1-2",
+     57
+    ],
+    [
+     "1-2-2",
+     42
+    ],
+    [
+     "attente en zone neutre",
+     1
+    ]
+   ],
+   "hauteur": [
+    [
+     "haute (dans le coin)",
+     45
+    ],
+    [
+     "moyenne",
+     44
+    ],
+    [
+     "basse (repli)",
+     11
+    ]
+   ],
+   "tiers": {
+    "1": {
+     "n": 40,
+     "systemes": [
+      [
+       "1-2-2",
+       22
+      ],
+      [
+       "2-1-2",
+       18
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       19
+      ],
+      [
+       "moyenne",
+       17
+      ],
+      [
+       "basse (repli)",
+       4
+      ]
+     ]
+    },
+    "2": {
+     "n": 28,
+     "systemes": [
+      [
+       "2-1-2",
+       18
+      ],
+      [
+       "1-2-2",
+       10
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       15
+      ],
+      [
+       "moyenne",
+       10
+      ],
+      [
+       "basse (repli)",
+       3
+      ]
+     ]
+    },
+    "3": {
+     "n": 32,
+     "systemes": [
+      [
+       "2-1-2",
+       21
+      ],
+      [
+       "1-2-2",
+       10
+      ],
+      [
+       "attente en zone neutre",
+       1
+      ]
+     ],
+     "hauteur": [
+      [
+       "moyenne",
+       17
+      ],
+      [
+       "haute (dans le coin)",
+       11
+      ],
+      [
+       "basse (repli)",
+       4
+      ]
+     ]
+    }
+   },
+   "efficacite": {
+    "1-2-2": {
+     "n": 42,
+     "sortie": 22,
+     "perte": 4,
+     "inconnu": 16
+    },
+    "2-1-2": {
+     "n": 57,
+     "sortie": 19,
+     "inconnu": 31,
+     "perte": 7
+    },
+    "attente en zone neutre": {
+     "n": 1,
+     "inconnu": 1
     }
    }
   }

@@ -293,9 +293,22 @@ function monterForecheck(ab) {
     ref ? ref.before(el) : $('#app').append(el);
   }
   if (!el || !window.Forecheck) return;
-  const O = ab || el.dataset.o;
+  let O = ab || el.dataset.o;
   Promise.all([Forecheck.donnees(), window.ZonesTir ? ZonesTir.donnees() : null]).then(([d, z]) => {
     if (!document.body.contains(el)) return;
+    const choix = $('#fc-choix');                       // onglet Forecheck : une équipe par bouton, prochain adversaire par défaut
+    if (choix && d && d.equipes) {
+      const dispo = Object.keys(d.equipes);
+      if (!O || !d.equipes[O]) {
+        const p = prochain(), adv = p && D.eq[p.dom_id === moi() ? p.ext_id : p.dom_id];
+        O = adv && d.equipes[adv.abreviation] ? adv.abreviation : dispo[0];
+        const h = $('#app .fc-seul h1');
+        if (h && O && D.ab[O]) h.textContent = 'Forecheck de ' + D.ab[O].nom_court;
+      }
+      const p = prochain(), advP = p && D.eq[p.dom_id === moi() ? p.ext_id : p.dom_id];
+      choix.innerHTML = dispo.map(a => { const e = d.equipes[a], nom = D.ab[a] ? D.ab[a].nom_court : a;
+        return `<a class="fc-b${a === O ? ' on' : ''}" href="#/forecheck/${a}">${esc(nom)}<small>${e.matchs.length} match${e.matchs.length > 1 ? 's' : ''} · ${e.n} cas${advP && advP.abreviation === a ? ' · prochain adversaire' : ''}</small></a>`; }).join('');
+    }
     if (!d || !d.equipes || !d.equipes[O]) {
       if ($('#app .fc-seul')) el.innerHTML = '<p class="muted">Pas encore d\'analyse du forecheck pour cette équipe.</p>'; else el.remove();
       return;
@@ -308,6 +321,7 @@ function pageForecheck(ab) {
   const O = ab && D.ab[ab] ? ab : '';
   return `<div class="fc-seul"><p class="sur">Analyse vidéo</p><h1>Forecheck${O ? ' de ' + esc(D.ab[O].nom_court) : ''}</h1>
     <p class="sub">Comment l'équipe met la pression quand l'adversaire relance depuis sa zone.${O ? ` <a href="#/fiche/${O}">Fiche de match complète →</a>` : ''}</p>
+    <div class="fc-choix" id="fc-choix"></div>
     <div class="card fc" id="forecheck" data-o="${O}"></div></div>`;
 }
 function monterTirs() {

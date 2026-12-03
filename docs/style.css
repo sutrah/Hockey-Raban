@@ -110,6 +110,12 @@ details.plus summary { cursor: pointer; font-size: 12px; color: var(--accent); m
 .fc-sch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fc-sch figure { margin: 0; } .fc-sch figcaption { font-size: 12.5px; text-align: center; color: var(--ink2); }
 .fc-s { width: 100%; height: auto; display: block; background: #eef4fb; border-radius: 6px; } .fc-tab { display: grid; gap: 8px; min-width: 0; }
 @media (max-width: 700px) { .fc-g { grid-template-columns: minmax(0, 1fr); } }
+/* onglet Forecheck : une équipe par bouton */
+.fc-choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.fc-b { display: flex; flex-direction: column; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; }
+.fc-b small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.fc-b.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.fc-b:hover { border-color: var(--accent); }
 .zt-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 10px; }
 .zt-f { margin: 0; } .zt-f svg { width: 100%; height: auto; display: block; } .zt-f figcaption { font-size: 12.5px; color: var(--ink2); text-align: center; margin-top: 2px; }
 .zt .pts { margin-bottom: 8px; } .zt .pts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }

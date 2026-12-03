@@ -6,6 +6,9 @@ window.Forecheck = (function () {
   const court = h => String(h).split(' ')[0];
   // taux calculés seulement sur les situations dont le résultat a été noté (S / P / D) : les autres ne faussent rien
   const connu = e => e.n - (e.inconnu || 0);
+  // résultats non notés : estimés (proposition de l'outil corrigée par les résultats notés à la main), en fractions de cas
+  const base = e => connu(e) + (e.estime || 0), sortT = e => (e.sortie || 0) + (e.sortie_est || 0), perT = e => (e.perte || 0) + (e.perte_est || 0);
+  const pcf = (a, b) => b ? Math.round(100 * a / b) + ' %' : '–';
   const nomP = s => s.charAt(0) + s.slice(1).toLowerCase();
   const T = ['', '1er', '2e', '3e'];
   // schémas types (pas des positions mesurées) : zone vue de dessus, ligne de but à gauche, ligne bleue à droite
@@ -52,11 +55,11 @@ window.Forecheck = (function () {
       if (parT[best.p - 1] === mx) marque = ` C'est aussi le tiers où ${nom} marque le plus (${mx} de ses ${buts.length} buts placés sur la carte).`;
     }
     if (best && best.r >= hg + .08) r.push([`${T[best.p]} tiers : simple et sûr`, `${nom} presse plus haut au ${T[best.p]} tiers (${best.h} fois sur ${best.n} jusque dans le coin).${marque} Sortir le palet vite, éviter le jeu risqué derrière la cage${best.p === '2' ? ', présences courtes (le banc est loin)' : ''}.`]);
-    const tot = Object.values(d.efficacite).reduce((a, e) => ({ s: a.s + (e.sortie || 0), n: a.n + connu(e) }), { s: 0, n: 0 });
+    const tot = Object.values(d.efficacite).reduce((a, e) => ({ s: a.s + sortT(e), n: a.n + base(e), est: a.est + (e.estime || 0) }), { s: 0, n: 0, est: 0 });
     const e1 = d.efficacite['1-2-2'], e2 = d.efficacite['2-1-2'];
-    const comp = e1 && e2 && connu(e2) >= 8 && connu(e1) >= 8 && (e2.perte || 0) / connu(e2) > (e1.perte || 0) / connu(e1) + .03
-      ? ` Le 2-1-2, plus agressif, provoque un peu plus de pertes (${pc(e2.perte || 0, connu(e2))} contre ${pc(e1.perte || 0, connu(e1))} en 1-2-2), mais sur ${connu(e2)} cas seulement.` : '';
-    if (tot.n >= 10) r.push([tot.s / tot.n >= .65 ? 'Un forecheck qui gêne peu' : 'Un forecheck qui gêne', `L'adversaire est sorti proprement de sa zone ${pc(tot.s, tot.n)} du temps face à ${nom} (${tot.s} fois sur ${tot.n} dont le résultat est noté).${comp}`]);
+    const comp = e1 && e2 && base(e2) >= 8 && base(e1) >= 8 && perT(e2) / base(e2) > perT(e1) / base(e1) + .03
+      ? ` Le 2-1-2, plus agressif, provoque un peu plus de pertes (${pcf(perT(e2), base(e2))} contre ${pcf(perT(e1), base(e1))} en 1-2-2)${(e2.estime || 0) + (e1.estime || 0) ? ', estimation en partie automatique' : `, sur ${connu(e2)} cas seulement`}.` : '';
+    if (tot.n >= 10) r.push([tot.s / tot.n >= .65 ? 'Un forecheck qui gêne peu' : 'Un forecheck qui gêne', `L'adversaire est sorti proprement de sa zone ${pcf(tot.s, tot.n)} du temps face à ${nom} (${tot.est ? `estimation sur ${Math.round(tot.n)} cas, dont ${tot.est} au résultat estimé automatiquement` : `${tot.s} fois sur ${tot.n} dont le résultat est noté`}).${comp}`]);
     return r;
   }
   function rendre(el, data, ab, nom, nous, buts) {
@@ -65,20 +68,20 @@ window.Forecheck = (function () {
     const n = d.n, sy = d.systemes, ht = d.hauteur;
     const haut = ht.filter(([h]) => !/basse/.test(h)).reduce((a, [, x]) => a + x, 0);
     const eff = Object.entries(d.efficacite).sort((a, b) => b[1].n - a[1].n);
-    const tot = eff.reduce((a, [, e]) => ({ s: a.s + (e.sortie || 0), n: a.n + connu(e) }), { s: 0, n: 0 });
+    const tot = eff.reduce((a, [, e]) => ({ s: a.s + sortT(e), n: a.n + base(e), est: a.est + (e.estime || 0) }), { s: 0, n: 0, est: 0 });
     const P = pistes(d, nomP(nom), nous, buts);
     el.innerHTML = `<h2>Forecheck de ${esc(nomP(nom))} <span class="badge b-p">partiel</span> <small class="muted">vidéo</small></h2>
       <div class="tiles fc-t"><div class="tile"><b>${n}</b><span>forechecks vérifiés</span></div>
         <div class="tile"><b>${esc(sy[0][0])} ${pc(sy[0][1], n)}</b><span>système principal</span></div>
         <div class="tile"><b>${pc(haut, n)}</b><span>hauteur haute ou moyenne</span></div>
-        <div class="tile"><b>${pc(tot.s, tot.n)}</b><span>de sorties de zone réussies face à eux${tot.n < n ? ` (sur ${tot.n} cas au résultat noté)` : ''}</span></div></div>
+        <div class="tile"><b>${pcf(tot.s, tot.n)}</b><span>de sorties de zone réussies face à eux${tot.est ? ` (dont ${tot.est} cas estimés)` : tot.n < n ? ` (sur ${tot.n} cas au résultat noté)` : ''}</span></div></div>
       <div class="fc-g">
         <div class="fc-sch">${sy.filter(([s]) => POS[s]).slice(0, 2).map(([s, x]) => `<figure>${schema(s)}<figcaption><b>${esc(s)}</b> · ${pc(x, n)}</figcaption></figure>`).join('')}</div>
         <div class="fc-tab"><div class="scroll"><table><thead><tr><th>Tiers</th><th class="n">Cas</th><th>Systèmes</th><th>Hauteur dominante</th></tr></thead><tbody>
           ${['1', '2', '3'].map(p => { const t = d.tiers[p] || { n: 0, systemes: [], hauteur: [] }; return `<tr><td>${T[p]}</td><td class="n">${t.n}</td><td>${t.systemes.map(([s, x]) => `${esc(s)} ${x}`).join(' · ')}</td><td>${t.hauteur[0] ? `${esc(court(t.hauteur[0][0]))} (${t.hauteur[0][1]})` : ''}</td></tr>`; }).join('')}
         </tbody></table></div>
         <div class="scroll"><table><thead><tr><th>Face au…</th><th class="n">Cas</th><th class="n">Résultat noté</th><th class="n">Sortie réussie</th><th class="n">Palet perdu</th></tr></thead><tbody>
-          ${eff.map(([s, e]) => `<tr><td>${esc(s)}</td><td class="n">${e.n}</td><td class="n">${connu(e)}</td><td class="n">${pc(e.sortie || 0, connu(e))}</td><td class="n">${pc(e.perte || 0, connu(e))}</td></tr>`).join('')}
+          ${eff.map(([s, e]) => `<tr><td>${esc(s)}</td><td class="n">${e.n}</td><td class="n">${connu(e)}${e.estime ? ` <small class="muted">+ ${e.estime} estimés</small>` : ''}</td><td class="n">${pcf(sortT(e), base(e))}</td><td class="n">${pcf(perT(e), base(e))}</td></tr>`).join('')}
         </tbody></table></div>
         <p class="note">Hauteur du 1er joueur : ${ht.map(([h, x]) => `${esc(court(h))} ${pc(x, n)}`).join(' · ')}.</p></div>
       </div>

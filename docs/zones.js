@@ -38,7 +38,8 @@ window.ZonesTir = (function () {
     const g = L.filter(b => b.lat > 1.5).length, d = L.filter(b => b.lat < -1.5).length;   // carte : lat > 0 = droite de la carte = gauche du gardien
     const par = {};
     L.forEach(b => (par[b.buteur] = par[b.buteur] || []).push(b));
-    return { n, proche: L.filter(proche).length, loin: L.filter(loin).length, angle: L.filter(angle).length, tiers,
+    const medD = f => { const d = L.filter(f).map(b => b.distance).sort((a, b) => a - b), k = d.length; return k ? (k % 2 ? d[(k - 1) / 2] : (d[k / 2 - 1] + d[k / 2]) / 2) : null; };
+    return { medG: medD(b => b.lat > 1.5), medDr: medD(b => b.lat < -1.5), n, proche: L.filter(proche).length, loin: L.filter(loin).length, angle: L.filter(angle).length, tiers,
       gaucheG: g, droiteG: d, act: act.length, reception: act.filter(b => /réception/.test(b.action)).length, rebond: act.filter(b => b.action === 'rebond').length,
       eg: L.filter(b => (b.situation || '').startsWith('EG')).length, buteurs: Object.entries(par).filter(([, v]) => v.length >= 3).sort((a, b) => b[1].length - a[1].length) };
   }
@@ -49,6 +50,14 @@ window.ZonesTir = (function () {
       return m <= 4.5 ? `${num}${nomP(nom)} (${v.length} buts, à ${fr(m)} m de la cage en médiane : devant le but)`
         : m >= 10 ? `${num}${nomP(nom)} (${v.length} buts, à ${fr(m)} m en médiane : tir de loin)` : `${num}${nomP(nom)} (${v.length} buts, ${fr(m)} m en médiane)`;
     });
+  }
+  // côté préféré (vu du gardien) : au moins 45 % des buts du même côté et 1,7 fois plus que de l'autre (12 buts au moins)
+  function coteGardien(P, deQui) {
+    const cg = P.gaucheG, cd = P.droiteG, g = cg >= cd, m = Math.max(cg, cd), o = Math.min(cg, cd);
+    if (P.n < 12 || cg + cd < 10 || m / P.n < .45 || m < 1.7 * Math.max(o, 1)) return null;
+    const med = g ? P.medG : P.medDr, autre = g ? P.medDr : P.medG;
+    const loin = med != null && autre != null && med >= autre + 2 ? ` et de plus loin (${fr(med)} m en médiane contre ${fr(autre)} m)` : med != null ? ` (${fr(med)} m en médiane)` : '';
+    return [`Côté ${g ? 'gauche' : 'droit'} du gardien`, `${m} des ${P.n} buts ${deQui} partent à la ${g ? 'gauche' : 'droite'} du gardien (vu de la cage) contre ${o} de l'autre côté${loin} : à montrer au gardien, ${g ? 'côté mitaine pour un gardien qui attrape de la main gauche' : 'côté bouclier pour un gardien qui attrape de la main gauche'}.`];
   }
   // conseils défensifs : A = où l'adversaire marque, B = où nous encaissons
   function conseilsDefense(A, B, nO, nB) {
@@ -62,8 +71,8 @@ window.ZonesTir = (function () {
     if (A.act >= 6 && A.rebond / A.act >= .3) r.push(['v', 'Dégager les rebonds', `${A.rebond} des ${A.act} buts dont l'action est connue viennent d'un rebond.`]);
     const tm = Math.max(...A.tiers), tp = A.tiers.indexOf(tm) + 1;
     if (A.n >= 10 && tm / A.n >= .45) r.push(['v', `Vigilance au ${tp === 1 ? '1er' : tp + 'e'} tiers`, `${tm} des ${A.n} buts de ${nO} tombent au ${tp === 1 ? '1er' : tp + 'e'} tiers.` + (tp === 2 ? ' Au 2e, le banc est loin de la zone défensive : présences courtes, ne pas changer en zone défensive.' : '')]);
-    const cg = A.gaucheG, cd = A.droiteG;
-    if (cg + cd >= 10 && Math.max(cg, cd) >= 2 * Math.min(cg, cd)) r.push(['a', `Côté ${cg > cd ? 'gauche' : 'droit'} du gardien`, `${Math.max(cg, cd)} buts de ${nO} à sa ${cg > cd ? 'gauche' : 'droite'} contre ${Math.min(cg, cd)} de l'autre côté (vu du gardien) : tendance à montrer au gardien.`]);
+    const cote = coteGardien(A, `de ${nO}`);
+    if (cote) r.push(['a', cote[0], cote[1]]);
     const J = joueurs(A);
     if (J.length) r.push(['v', 'Leurs buteurs et leur zone', J.join(' ; ') + '.']);
     if (A.eg / A.n >= .85) r.push(['a', 'Danger surtout à 5 contre 5', `${A.eg} des ${A.n} buts de ${nO} sont marqués à égalité numérique.`]);
@@ -99,6 +108,8 @@ window.ZonesTir = (function () {
     if (!A.length && !C.length) { el.remove(); return; }
     const PA = profil(A), PC = profil(C), r = [];
     if (PA.n >= MIN) r.push(['e', 'Où elle marque', `${pc(PA.proche, PA.n)} % de ses buts partent de moins de 9 m dans l'axe, ${PA.loin} de 10 m ou plus, ${PA.angle} d'un angle fermé.` + (joueurs(PA).length ? ' Buteurs : ' + joueurs(PA).join(' ; ') + '.' : '')]);
+    const ct = coteGardien(PA, 'marqués');
+    if (ct) r.push(['a', ct[0], ct[1]]);
     if (PC.n >= MIN) r.push(['v', 'Où elle encaisse', `${pc(PC.proche, PC.n)} % des buts encaissés partent de moins de 9 m dans l'axe, ${PC.loin} de 10 m ou plus, ${PC.angle} d'un angle fermé. Par tiers : ${PC.tiers.join(' / ')}.`]);
     el.innerHTML = `<h2>Zones de tir <span class="badge b-p">partiel</span> <small class="muted">vidéo</small></h2>
       <div class="zt-c">${[A.length && mini(A, `Où ${nom} marque`), C.length && mini(C, `Où ${nom} encaisse`)].filter(Boolean).join('')}</div>${bloc(r)}${pied(A.length + C.length, data.maj)}`;

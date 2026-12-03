@@ -1,6 +1,166 @@
 {
- "maj": "03/12/2026 20:58",
+ "maj": "03/12/2026 21:50",
  "equipes": {
+  "ROC": {
+   "matchs": [
+    {
+     "id": 84390,
+     "date": "2026-11-14",
+     "adversaire": "FRANCAIS VOLANTS",
+     "n": 87
+    },
+    {
+     "id": 84392,
+     "date": "2026-11-21",
+     "adversaire": "ORLÉANS",
+     "n": 80
+    },
+    {
+     "id": 84399,
+     "date": "2026-11-28",
+     "adversaire": "ÉVRY-VIRY",
+     "n": 100
+    }
+   ],
+   "n": 267,
+   "systemes": [
+    [
+     "2-1-2",
+     141
+    ],
+    [
+     "1-2-2",
+     123
+    ],
+    [
+     "attente en zone neutre",
+     3
+    ]
+   ],
+   "hauteur": [
+    [
+     "haute (dans le coin)",
+     122
+    ],
+    [
+     "moyenne",
+     107
+    ],
+    [
+     "basse (repli)",
+     38
+    ]
+   ],
+   "tiers": {
+    "1": {
+     "n": 96,
+     "systemes": [
+      [
+       "2-1-2",
+       50
+      ],
+      [
+       "1-2-2",
+       46
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       51
+      ],
+      [
+       "moyenne",
+       35
+      ],
+      [
+       "basse (repli)",
+       10
+      ]
+     ]
+    },
+    "2": {
+     "n": 73,
+     "systemes": [
+      [
+       "2-1-2",
+       40
+      ],
+      [
+       "1-2-2",
+       32
+      ],
+      [
+       "attente en zone neutre",
+       1
+      ]
+     ],
+     "hauteur": [
+      [
+       "moyenne",
+       29
+      ],
+      [
+       "haute (dans le coin)",
+       27
+      ],
+      [
+       "basse (repli)",
+       17
+      ]
+     ]
+    },
+    "3": {
+     "n": 98,
+     "systemes": [
+      [
+       "2-1-2",
+       51
+      ],
+      [
+       "1-2-2",
+       45
+      ],
+      [
+       "attente en zone neutre",
+       2
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       44
+      ],
+      [
+       "moyenne",
+       43
+      ],
+      [
+       "basse (repli)",
+       11
+      ]
+     ]
+    }
+   },
+   "efficacite": {
+    "1-2-2": {
+     "n": 123,
+     "inconnu": 97,
+     "sortie": 22,
+     "perte": 4
+    },
+    "2-1-2": {
+     "n": 141,
+     "inconnu": 115,
+     "sortie": 19,
+     "perte": 7
+    },
+    "attente en zone neutre": {
+     "n": 3,
+     "inconnu": 3
+    }
+   }
+  },
   "LUX": {
    "matchs": [
     {
@@ -143,150 +303,6 @@
     "attente en zone neutre": {
      "n": 1,
      "perte": 1
-    }
-   }
-  },
-  "ROC": {
-   "matchs": [
-    {
-     "id": 84399,
-     "date": "2026-11-28",
-     "adversaire": "ÉVRY-VIRY",
-     "n": 100
-    }
-   ],
-   "n": 100,
-   "systemes": [
-    [
-     "2-1-2",
-     57
-    ],
-    [
-     "1-2-2",
-     42
-    ],
-    [
-     "attente en zone neutre",
-     1
-    ]
-   ],
-   "hauteur": [
-    [
-     "haute (dans le coin)",
-     45
-    ],
-    [
-     "moyenne",
-     44
-    ],
-    [
-     "basse (repli)",
-     11
-    ]
-   ],
-   "tiers": {
-    "1": {
-     "n": 40,
-     "systemes": [
-      [
-       "1-2-2",
-       22
-      ],
-      [
-       "2-1-2",
-       18
-      ]
-     ],
-     "hauteur": [
-      [
-       "haute (dans le coin)",
-       19
-      ],
-      [
-       "moyenne",
-       17
-      ],
-      [
-       "basse (repli)",
-       4
-      ]
-     ]
-    },
-    "2": {
-     "n": 28,
-     "systemes": [
-      [
-       "2-1-2",
-       18
-      ],
-      [
-       "1-2-2",
-       10
-      ]
-     ],
-     "hauteur": [
-      [
-       "haute (dans le coin)",
-       15
-      ],
-      [
-       "moyenne",
-       10
-      ],
-      [
-       "basse (repli)",
-       3
-      ]
-     ]
-    },
-    "3": {
-     "n": 32,
-     "systemes": [
-      [
-       "2-1-2",
-       21
-      ],
-      [
-       "1-2-2",
-       10
-      ],
-      [
-       "attente en zone neutre",
-       1
-      ]
-     ],
-     "hauteur": [
-      [
-       "moyenne",
-       17
-      ],
-      [
-       "haute (dans le coin)",
-       11
-      ],
-      [
-       "basse (repli)",
-       4
-      ]
-     ]
-    }
-   },
-   "efficacite": {
-    "1-2-2": {
-     "n": 42,
-     "sortie": 22,
-     "perte": 4,
-     "inconnu": 16
-    },
-    "2-1-2": {
-     "n": 57,
-     "sortie": 19,
-     "inconnu": 31,
-     "perte": 7
-    },
-    "attente en zone neutre": {
-     "n": 1,
-     "inconnu": 1
     }
    }
   }

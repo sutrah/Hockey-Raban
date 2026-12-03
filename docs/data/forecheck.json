@@ -1,5 +1,5 @@
 {
- "maj": "03/12/2026 21:50",
+ "maj": "03/12/2026 21:52",
  "equipes": {
   "ROC": {
    "matchs": [
@@ -146,18 +146,27 @@
     "1-2-2": {
      "n": 123,
      "inconnu": 97,
+     "estime": 97,
+     "sortie_est": 76.81499999999994,
+     "perte_est": 20.185000000000013,
      "sortie": 22,
      "perte": 4
     },
     "2-1-2": {
      "n": 141,
      "inconnu": 115,
+     "estime": 115,
+     "sortie_est": 86.58699999999993,
+     "perte_est": 28.413000000000054,
      "sortie": 19,
      "perte": 7
     },
     "attente en zone neutre": {
      "n": 3,
-     "inconnu": 3
+     "inconnu": 3,
+     "estime": 3,
+     "sortie_est": 2.113,
+     "perte_est": 0.887
     }
    }
   },
@@ -292,13 +301,19 @@
      "sortie": 47,
      "perte": 12,
      "degagement": 2,
-     "inconnu": 2
+     "inconnu": 2,
+     "estime": 2,
+     "sortie_est": 1.35,
+     "perte_est": 0.65
     },
     "2-1-2": {
      "n": 21,
      "sortie": 14,
      "perte": 5,
-     "inconnu": 2
+     "inconnu": 2,
+     "estime": 2,
+     "sortie_est": 1.696,
+     "perte_est": 0.304
     },
     "attente en zone neutre": {
      "n": 1,

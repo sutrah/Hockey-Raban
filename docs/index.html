@@ -39,6 +39,21 @@
     if (r.ok) v = String((await r.json()).v || v);
   } catch (e) { /* hors ligne : numéro du moment, donc fichiers relus */ }
   window.VERSION_SITE = v;
+  // page restée ouverte : toutes les 2 minutes, si une nouvelle version a été publiée, bandeau pour recharger
+  setInterval(async () => {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      const nv = r.ok ? String((await r.json()).v) : v;
+      if (nv !== v && !document.getElementById('maj-site')) {
+        const b = document.createElement('div');
+        b.id = 'maj-site';
+        b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#1c5cab;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25);font:15px system-ui;max-width:calc(100vw - 32px)';
+        b.innerHTML = 'Nouvelle version du site disponible. <button type="button" style="margin-left:8px;font:inherit;padding:4px 10px;border:0;border-radius:6px;cursor:pointer">Recharger</button>';
+        b.querySelector('button').onclick = () => location.reload();
+        document.body.append(b);
+      }
+    } catch (e) { /* hors ligne : on réessaiera */ }
+  }, 120000);
   for (const c of ['style.css', 'tirs.css']) {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = c + '?v=' + v;

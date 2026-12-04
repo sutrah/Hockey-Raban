@@ -66,7 +66,8 @@
   // Chaque page du site (#/forecheck/ROC, #/fiche…) est comptée. Pour ne pas compter ses propres visites :
   // ouvrir une fois le site avec #toggle-goatcounter à la fin de l'adresse.
   const STATS = 'raban';
-  if (STATS) {
+  // les tests automatiques (navigateur invisible) ne sont jamais comptés
+  if (STATS && !/HeadlessChrome/.test(navigator.userAgent) && !navigator.webdriver) {
     // lien personnel : ?qui=nicolas -> retenu sur cet appareil ; chaque page vue est rattachée à ce nom
     // (tableau de bord : « Referrers » = qui ; « visiteur/... » = visites de chaque personne ou appareil)
     let qui = '';
@@ -90,9 +91,12 @@
     const compter = () => {
       if (!window.goatcounter || !window.goatcounter.count) return;
       window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/', referrer: 'qui:' + nom });
-      if (premier) {                                   // une visite par chargement du site, au nom de la personne
+      if (premier) {                                   // visiteur unique : compté une seule fois par jour et par appareil
         premier = false;
-        window.goatcounter.count({ path: 'visiteur/' + nom, title: appareil, event: true });
+        const jour = new Date().toISOString().slice(0, 10);
+        let deja = false;
+        try { deja = localStorage.getItem('visite_jour') === jour; localStorage.setItem('visite_jour', jour); } catch (e) { /* compté */ }
+        if (!deja) window.goatcounter.count({ path: 'visiteur/' + nom, title: appareil, event: true });
       }
     };
     g.onload = compter;

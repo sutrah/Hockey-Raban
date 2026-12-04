@@ -26,7 +26,7 @@
 </header>
 <main id="app"><p class="muted">Chargement des données…</p></main>
 <footer class="foot">
-  <span id="maj"></span> · Source : feuilles de match FFHG (hockeyfrance.com)
+  <span id="maj"></span> · Source : feuilles de match FFHG (hockeyfrance.com) · Statistiques de consultation anonymes
 </footer>
 <div id="tip" role="tooltip" hidden></div>
 <script>
@@ -68,14 +68,21 @@
   const STATS = 'raban';
   if (STATS) {
     // lien personnel : ?qui=nicolas -> retenu sur cet appareil ; chaque page vue est rattachée à ce nom
-    // (tableau de bord : « Referrers » = qui ; « qui/nicolas » = nombre de visites de cette personne)
+    // (tableau de bord : « Referrers » = qui ; « visiteur/... » = visites de chaque personne ou appareil)
     let qui = '';
     try {
       const q = new URLSearchParams(location.search).get('qui');
       if (q) localStorage.setItem('qui', q.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30));
       qui = localStorage.getItem('qui') || '';
     } catch (e) { /* stockage bloqué : visiteur « inconnu » */ }
-    const nom = qui || 'inconnu';
+    // sans lien personnel : numéro d'appareil anonyme (tiré au hasard, gardé par ce navigateur) + description de l'appareil
+    let id = '';
+    try { id = localStorage.getItem('appareil') || ''; if (!id) { id = Math.random().toString(16).slice(2, 6); localStorage.setItem('appareil', id); } } catch (e) { id = 'xxxx'; }
+    const ua = navigator.userAgent;
+    const sys = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'autre';
+    const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'autre';
+    const appareil = `${sys} · ${nav} · écran ${screen.width}×${screen.height}`;
+    const nom = qui || 'appareil-' + id;
     window.goatcounter = { no_onload: true };
     const g = document.createElement('script');
     g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + STATS + '.goatcounter.com/count';
@@ -85,7 +92,7 @@
       window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/', referrer: 'qui:' + nom });
       if (premier) {                                   // une visite par chargement du site, au nom de la personne
         premier = false;
-        window.goatcounter.count({ path: 'qui/' + nom, title: 'Visite de ' + nom, event: true });
+        window.goatcounter.count({ path: 'visiteur/' + nom, title: appareil, event: true });
       }
     };
     g.onload = compter;

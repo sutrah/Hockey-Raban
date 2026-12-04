@@ -62,6 +62,19 @@
       document.body.append(e);
     });
   }
+  // statistiques de consultation (GoatCounter, sans cookies) : actives seulement quand le code du compte est renseigné.
+  // Chaque page du site (#/forecheck/ROC, #/fiche…) est comptée. Pour ne pas compter ses propres visites :
+  // ouvrir une fois le site avec #toggle-goatcounter à la fin de l'adresse.
+  const STATS = '';
+  if (STATS) {
+    window.goatcounter = { no_onload: true };
+    const g = document.createElement('script');
+    g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + STATS + '.goatcounter.com/count';
+    const compter = () => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/' }); };
+    g.onload = compter;
+    document.body.append(g);
+    addEventListener('hashchange', compter);
+  }
 })();
 </script>
 </body>

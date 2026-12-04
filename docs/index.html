@@ -67,10 +67,27 @@
   // ouvrir une fois le site avec #toggle-goatcounter à la fin de l'adresse.
   const STATS = 'raban';
   if (STATS) {
+    // lien personnel : ?qui=nicolas -> retenu sur cet appareil ; chaque page vue est rattachée à ce nom
+    // (tableau de bord : « Referrers » = qui ; « qui/nicolas » = nombre de visites de cette personne)
+    let qui = '';
+    try {
+      const q = new URLSearchParams(location.search).get('qui');
+      if (q) localStorage.setItem('qui', q.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30));
+      qui = localStorage.getItem('qui') || '';
+    } catch (e) { /* stockage bloqué : visiteur « inconnu » */ }
+    const nom = qui || 'inconnu';
     window.goatcounter = { no_onload: true };
     const g = document.createElement('script');
     g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + STATS + '.goatcounter.com/count';
-    const compter = () => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/' }); };
+    let premier = true;
+    const compter = () => {
+      if (!window.goatcounter || !window.goatcounter.count) return;
+      window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/', referrer: 'qui:' + nom });
+      if (premier) {                                   // une visite par chargement du site, au nom de la personne
+        premier = false;
+        window.goatcounter.count({ path: 'qui/' + nom, title: 'Visite de ' + nom, event: true });
+      }
+    };
     g.onload = compter;
     document.body.append(g);
     addEventListener('hashchange', compter);

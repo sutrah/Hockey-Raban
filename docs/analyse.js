@@ -61,7 +61,7 @@ const _L = {};
 function lignes(T, der = 0) {   // der = 1 : seulement le dernier match
   const cle = T + '|' + der + '|' + FILTRE + '|' + AVANT;
   if (_L[cle]) return _L[cle];
-  const S = profil(T).S, ids = new Set((der ? S.js.slice(-der) : S.js).map(j => j.m.id)), grp = {}, minTrio = der ? 3 : 5, minPaire = 2;
+  const S = profil(T).S, ids = new Set((der ? S.js.slice(-der) : S.js).map(j => j.m.id)), grp = {}, minTrio = der ? 3 : 5, minPaire = der ? 1 : 2;
   S.joueurs.forEach(p => grp[p.id] = p.poste === 'GB' ? 'G' : p.poste === 'D' ? 'D' : 'A');
   const buts = D.buts.filter(b => ids.has(b.match_id) && b.situation === 'EG').map(b => ({ pour: b.equipe_id === T, j: (D.glace[b.id] || []).filter(x => x.equipe_id === T).map(x => x.joueur_id) }));
   const co = {}, k = (a, b) => a < b ? a + '|' + b : b + '|' + a, n = (a, b) => co[k(a, b)] || 0;
@@ -88,6 +88,8 @@ function lignes(T, der = 0) {   // der = 1 : seulement le dernier match
   }
   return _L[cle] = { trios, paires, nb: buts.length, couv: S.couv, couvOk: S.couvOk };
 }
+// paires « actuelles » : celles des 3 derniers matchs si elles diffèrent de la saison
+const pairesRecentes = T => lignes(T, 3).paires.length ? lignes(T, 3).paires : lignes(T).paires;
 const ligneDe = (T, id) => lignes(T, 1).trios.find(l => l.j.includes(id)) || lignes(T).trios.find(l => l.j.includes(id));
 const memeTrio = (a, b) => a.j.every(x => b.j.includes(x));
 // joueurs apparus en cours de saison (absents des trois premiers matchs au moins)
@@ -204,7 +206,7 @@ function preconisations(O, M) {
   const top = S.joueurs.slice(0, 3).filter(p => p.b + p.a > 0), ids = new Set(top.map(p => p.id)), impl = S.pour.filter(b => [b.buteur_id, b.assist1_id, b.assist2_id].some(x => ids.has(x))).length;
   if (top.length) {
     const defs = P.S.joueurs.filter(p => p.poste === 'D' && p.mj >= P.n / 2).sort((a, b) => b.pm - a.pm).slice(0, 2), duo = S.duos[0];
-    const ligne = ligneDe(O, top[0].id), paire = [...lignes(B).paires].sort((a, b) => (b.p - b.c) - (a.p - a.c))[0];
+    const ligne = ligneDe(O, top[0].id), paire = [...pairesRecentes(B)].sort((a, b) => (b.p - b.c) - (a.p - a.c))[0];
     R.push(['Joueurs à neutraliser', `${liste(top.map(p => `${nomJ(p.id)} (${p.b} buts, ${p.a} passes)`))} sont impliqués dans ${impl} des ${S.pour.length} buts (${pct(impl, S.pour.length)}).${ligne ? ` Ligne probable : ${ligne.j.map(nomJ).join(' – ')} (${ligne.p} buts marqués à égalité numérique${lignes(O).couvOk ? `, ${ligne.c} encaissés` : ''}).` : duo ? ` Duo principal : ${nomJ(duo.a)} + ${nomJ(duo.b)} (${duo.n} buts ensemble).` : ''}${paire ? ` Meilleure paire de défense de ${nB} : ${paire.j.map(nomJ).join(' – ')} (${paire.p} buts pour, ${paire.c} contre)` : ''}${paire ? (chezNous === true ? ' ; à domicile, le dernier changement permet de l\'opposer à cette ligne.' : chezNous === false ? ' ; à l\'extérieur, sans le dernier changement, privilégier des présences courtes quand cette ligne est sur la glace.' : '.') : defs.length ? ` Défenseurs de ${nB} les plus solides à égalité numérique : ${liste(defs.map(p => `${nomJ(p.id)} (${sg(p.pm).replace(',0', '')})`))}${chezNous === true ? ' ; à domicile, le dernier changement permet de les opposer à cette ligne.' : chezNous === false ? ' ; à l\'extérieur, sans le dernier changement, privilégier des présences courtes quand cette ligne est sur la glace.' : '.'}` : ''}`]);
   }
   // gardien

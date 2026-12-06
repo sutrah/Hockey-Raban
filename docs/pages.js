@@ -40,11 +40,13 @@ const blocPoints = k => `<div class="grid2"><div><h3 class="e">▲ À exploiter<
 function blocLignes(T) {
   const L = lignes(T), R = lignes(T, 1), dm = profil(T).S.js.slice(-1)[0];
   if (!L.trios.length && !L.paires.length) return '';
+  const js = profil(T).S.js, d3 = js.slice(-3)[0], pr = js.length > 3 ? lignes(T, 3).paires : [];
   const neuf = dm && R.trios.length && !R.trios.every(r => L.trios.some(l => memeTrio(r, l)));
   return `${legende([['pour', 'Buts marqués'], ['contre', 'Buts encaissés']])}
     ${neuf ? `<h3>Trios du dernier match (${dateFr(dm.m.date)}, ${esc(D.eq[dm.adv].nom_court)})</h3>${barresLignes(R.trios.map(l => ({ ...l, neuf: !L.trios.some(x => memeTrio(l, x)) })), L.couvOk)}` : ''}
     <h3>Trios d'attaque${neuf ? ' sur la saison' : ''}</h3>${L.trios.length ? barresLignes(L.trios, L.couvOk) : '<p class="muted">Pas assez de buts pour les déduire.</p>'}
-    <h3>Paires de défense</h3>${L.paires.length ? barresLignes(L.paires, L.couvOk) : '<p class="muted">Pas assez de buts pour les déduire.</p>'}
+    ${pr.length ? `<h3>Paires de défense des 3 derniers matchs (depuis le ${dateFr(d3.m.date)})</h3>${barresLignes(pr.map(l => ({ ...l, neuf: !L.paires.some(x => memeTrio(l, x)) })), L.couvOk)}` : ''}
+    <h3>Paires de défense${pr.length ? ' sur la saison' : ''}</h3>${L.paires.length ? barresLignes(L.paires, L.couvOk) : '<p class="muted">Pas assez de buts pour les déduire.</p>'}
     <p class="note">Déduites des joueurs présents ensemble sur ${L.nb} buts à égalité numérique. ${L.couvOk ? `Buts encaissés : joueurs notés sur ${L.couv.ok} des ${L.couv.tot}.` : `Buts encaissés non affichés (n. n.) : joueurs notés sur ${L.couv.ok} des ${L.couv.tot} seulement.`}</p>`;
 }
 

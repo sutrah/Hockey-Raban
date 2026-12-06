@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hockey Raban – D2</title>
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
@@ -15,6 +17,8 @@
     <a href="#/debrief" data-nav="debrief">Débrief</a>
     <a href="#/equipe/BRE" data-nav="equipe">Brest</a>
     <a href="#/lignes" data-nav="lignes">Lignes</a>
+    <a href="#/forecheck" data-nav="forecheck">Forecheck</a>
+    <a href="#/classements" data-nav="classements">Classements</a>
     <a href="#/video" data-nav="video">Analyses vidéo IA</a>
     <select id="team-select" aria-label="Voir une équipe"></select>
     <button id="print" type="button">Imprimer</button>
@@ -22,13 +26,84 @@
 </header>
 <main id="app"><p class="muted">Chargement des données…</p></main>
 <footer class="foot">
-  <span id="maj"></span> · Source : feuilles de match FFHG (hockeyfrance.com)
+  <span id="maj"></span> · Source : feuilles de match FFHG (hockeyfrance.com) · Statistiques de consultation anonymes
 </footer>
 <div id="tip" role="tooltip" hidden></div>
-<script src="vendor/sql-wasm.js"></script>
-<script src="app.js"></script>
-<script src="analyse.js"></script>
-<script src="visuels.js"></script>
-<script src="pages.js"></script>
+<script>
+/* Toujours la dernière version : version.json n'est jamais pris dans le cache du navigateur ; son numéro change à chaque
+   publication et sert à appeler les feuilles de style et les scripts (un nouveau numéro = un nouveau fichier pour le navigateur). */
+(async () => {
+  let v = String(Date.now());
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) v = String((await r.json()).v || v);
+  } catch (e) { /* hors ligne : numéro du moment, donc fichiers relus */ }
+  window.VERSION_SITE = v;
+  // aucun fichier du site pris dans le cache sans vérification (sw.js) ; page restée ouverte : rechargée toute seule
+  // dès qu'une nouvelle version est publiée (contrôle chaque minute et à chaque retour sur l'onglet)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const verifier = async () => {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok && String((await r.json()).v) !== v) location.reload();
+    } catch (e) { /* hors ligne : on réessaiera */ }
+  };
+  setInterval(verifier, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifier(); });
+  for (const c of ['style.css', 'tirs.css']) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = c + '?v=' + v;
+    document.head.append(l);
+  }
+  for (const s of ['vendor/sql-wasm.js', 'app.js', 'analyse.js', 'visuels.js', 'tirs.js', 'zones.js', 'forecheck.js', 'classements.js', 'pages.js']) {
+    await new Promise(ok => {                         // dans l'ordre : chaque script attend le précédent
+      const e = document.createElement('script');
+      e.src = s + '?v=' + v; e.onload = ok; e.onerror = ok;
+      document.body.append(e);
+    });
+  }
+  // statistiques de consultation (GoatCounter, sans cookies) : actives seulement quand le code du compte est renseigné.
+  // Chaque page du site (#/forecheck/ROC, #/fiche…) est comptée. Pour ne pas compter ses propres visites :
+  // ouvrir une fois le site avec #toggle-goatcounter à la fin de l'adresse.
+  const STATS = 'raban';
+  // les tests automatiques (navigateur invisible) ne sont jamais comptés
+  if (STATS && !/HeadlessChrome/.test(navigator.userAgent) && !navigator.webdriver) {
+    // lien personnel : ?qui=nicolas -> retenu sur cet appareil ; chaque page vue est rattachée à ce nom
+    // (tableau de bord : « Referrers » = qui ; « visiteur/... » = visites de chaque personne ou appareil)
+    let qui = '';
+    try {
+      const q = new URLSearchParams(location.search).get('qui');
+      if (q) localStorage.setItem('qui', q.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30));
+      qui = localStorage.getItem('qui') || '';
+    } catch (e) { /* stockage bloqué : visiteur « inconnu » */ }
+    // sans lien personnel : numéro d'appareil anonyme (tiré au hasard, gardé par ce navigateur) + description de l'appareil
+    let id = '';
+    try { id = localStorage.getItem('appareil') || ''; if (!id) { id = Math.random().toString(16).slice(2, 6); localStorage.setItem('appareil', id); } } catch (e) { id = 'xxxx'; }
+    const ua = navigator.userAgent;
+    const sys = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'autre';
+    const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'autre';
+    const appareil = `${sys} · ${nav} · écran ${screen.width}×${screen.height}`;
+    const nom = qui || 'appareil-' + id;
+    window.goatcounter = { no_onload: true };
+    const g = document.createElement('script');
+    g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = 'https://' + STATS + '.goatcounter.com/count';
+    let premier = true;
+    const compter = () => {
+      if (!window.goatcounter || !window.goatcounter.count) return;
+      window.goatcounter.count({ path: (location.hash.replace(/\?.*$/, '') || '#/').slice(1) || '/', referrer: 'qui:' + nom });
+      if (premier) {                                   // visiteur unique : compté une seule fois par jour et par appareil
+        premier = false;
+        const jour = new Date().toISOString().slice(0, 10);
+        let deja = false;
+        try { deja = localStorage.getItem('visite_jour') === jour; localStorage.setItem('visite_jour', jour); } catch (e) { /* compté */ }
+        if (!deja) window.goatcounter.count({ path: 'visiteur/' + nom, title: appareil, event: true });
+      }
+    };
+    g.onload = compter;
+    document.body.append(g);
+    addEventListener('hashchange', compter);
+  }
+})();
+</script>
 </body>
 </html>

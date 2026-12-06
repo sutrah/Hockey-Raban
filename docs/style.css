@@ -103,6 +103,23 @@ details.sous { margin-top: 12px; } details.sous > summary { font-size: 14px; col
 .ptc.v { border-color: var(--rouge); } .ptc.v .ic { color: var(--bad); }
 .ptc.a { border-color: var(--ambre); } .ptc.a .ic { color: var(--ambre); }
 details.plus summary { cursor: pointer; font-size: 12px; color: var(--accent); margin-top: 2px; }
+.cl-f { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; } .cl-f label { display: grid; gap: 2px; font-size: 12px; color: var(--ink2); }
+.cl-h { cursor: pointer; user-select: none; } .cl-h:hover { color: var(--accent); } .cl-t th.on, .cl-t td.on { background: var(--zone); } .cl-t tr.me td { background: color-mix(in srgb, var(--pour) 12%, transparent); }
+.fc-t { margin-bottom: 10px; } .fc-t .tile b { font-size: 19px; }
+.fc-g { display: grid; grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; margin-bottom: 10px; }
+.fc-sch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fc-sch figure { margin: 0; } .fc-sch figcaption { font-size: 12.5px; text-align: center; color: var(--ink2); }
+.fc-s { width: 100%; height: auto; display: block; background: #eef4fb; border-radius: 6px; } .fc-tab { display: grid; gap: 8px; min-width: 0; }
+@media (max-width: 700px) { .fc-g { grid-template-columns: minmax(0, 1fr); } }
+/* onglet Forecheck : une équipe par bouton */
+.fc-choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.fc-b { display: flex; flex-direction: column; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; }
+.fc-b small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.fc-b.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.fc-b:hover { border-color: var(--accent); }
+.zt-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 10px; }
+.zt-f { margin: 0; } .zt-f svg { width: 100%; height: auto; display: block; } .zt-f figcaption { font-size: 12.5px; color: var(--ink2); text-align: center; margin-top: 2px; }
+.zt .pts { margin-bottom: 8px; } .zt .pts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.ptc p.suite { margin-top: 4px; font-size: 12.5px; color: var(--ink2); }
 /* barres joueurs */
 .bj-r { display: grid; grid-template-columns: minmax(150px, 1.2fr) 2fr 28px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
 .bj-l small { display: inline-block; min-width: 20px; color: var(--muted); }
@@ -143,7 +160,8 @@ textarea.notes { width: 100%; min-height: 90px; font: inherit; color: var(--ink)
     --border: #bbb; --pour: #2a78d6; --contre: #eb6834; --good: #006300; --bad: #b42323; --accent: #000; }
   .top nav, .foot, #tip, .seg, .btn, .choix, details.sous > summary, .badge { display: none; }
   .ptc, .rg-t i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .dot, .bj-b i, .bl i, .vd-b i, .dl i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  details.plus { display: none; }
+  @page { size: A4 portrait; margin: 10mm 9mm; }
+  details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
   .fiche .card:has(textarea.notes) { display: none; }
   .fiche .grid2 { margin-bottom: 6px; gap: 6px; } .fiche .ptc { padding: 4px 8px; } .fiche h1 { margin: 0; } .fiche .sub { margin-bottom: 6px; }
   .fiche .rg { padding: 1px 0; } .fiche .bj-r { padding: 1px 0; } .pts { gap: 4px; } h3 { margin: 6px 0 4px; }
@@ -151,7 +169,16 @@ textarea.notes { width: 100%; min-height: 90px; font: inherit; color: var(--ink)
   .top { position: static; border: 0; padding: 0 0 4px; }
   body { font-size: 11px; } main { padding: 0; max-width: none; }
   table { font-size: 10.5px; } th, td { padding: 2px 5px; }
-  .card, .tile { break-inside: avoid; padding: 8px 10px; margin-bottom: 8px; }
+  .card { break-inside: auto; padding: 8px 10px; margin-bottom: 8px; }
+  .tile, .ptc, .rg, .bj-r, .bl, .vd, tr, svg, .grid2 > .card:not(:has(table)) { break-inside: avoid; }
+  h1, h2, h3, summary, .legend { break-after: avoid; } thead { display: table-header-group; }
+  .tiles { gap: 6px; margin-bottom: 8px; } .tile { padding: 6px 8px; }
+  .ptc p.suite { font-size: 10px; margin-top: 2px; }
+  .zt { padding: 6px 8px; } .zt h2 { margin-bottom: 2px; } .zt-c { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+  .zt-f svg { max-height: 34mm; } .zt-f figcaption { font-size: 9px; margin: 0; }
+  .zt .pts { grid-template-columns: 1fr 1fr; gap: 3px 6px; } .zt .ptc { padding: 2px 6px; } .zt .ptc b { font-size: 10px; } .zt .ptc p { font-size: 9.5px; margin: 0; }
+  .zt .note { font-size: 8.5px; margin-top: 2px; }
+  .fc { break-inside: avoid; padding: 6px 8px; } .fc .tile { padding: 4px 6px; } .fc-t .tile b { font-size: 13px; } .fc-s { max-height: 30mm; } .fc .ptc p { font-size: 9.5px; margin: 0; } .fc .pts { grid-template-columns: 1fr 1fr; gap: 3px 6px; }
   .grid2 { gap: 8px; margin-bottom: 8px; grid-template-columns: 1fr 1fr; }
   h1 { font-size: 18px; } h2 { font-size: 13px; margin-bottom: 4px; }
   .tile b { font-size: 16px; }

@@ -1,0 +1,325 @@
+{
+ "maj": "03/12/2026 21:52",
+ "equipes": {
+  "ROC": {
+   "matchs": [
+    {
+     "id": 84390,
+     "date": "2026-11-14",
+     "adversaire": "FRANCAIS VOLANTS",
+     "n": 87
+    },
+    {
+     "id": 84392,
+     "date": "2026-11-21",
+     "adversaire": "ORLÉANS",
+     "n": 80
+    },
+    {
+     "id": 84399,
+     "date": "2026-11-28",
+     "adversaire": "ÉVRY-VIRY",
+     "n": 100
+    }
+   ],
+   "n": 267,
+   "systemes": [
+    [
+     "2-1-2",
+     141
+    ],
+    [
+     "1-2-2",
+     123
+    ],
+    [
+     "attente en zone neutre",
+     3
+    ]
+   ],
+   "hauteur": [
+    [
+     "haute (dans le coin)",
+     122
+    ],
+    [
+     "moyenne",
+     107
+    ],
+    [
+     "basse (repli)",
+     38
+    ]
+   ],
+   "tiers": {
+    "1": {
+     "n": 96,
+     "systemes": [
+      [
+       "2-1-2",
+       50
+      ],
+      [
+       "1-2-2",
+       46
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       51
+      ],
+      [
+       "moyenne",
+       35
+      ],
+      [
+       "basse (repli)",
+       10
+      ]
+     ]
+    },
+    "2": {
+     "n": 73,
+     "systemes": [
+      [
+       "2-1-2",
+       40
+      ],
+      [
+       "1-2-2",
+       32
+      ],
+      [
+       "attente en zone neutre",
+       1
+      ]
+     ],
+     "hauteur": [
+      [
+       "moyenne",
+       29
+      ],
+      [
+       "haute (dans le coin)",
+       27
+      ],
+      [
+       "basse (repli)",
+       17
+      ]
+     ]
+    },
+    "3": {
+     "n": 98,
+     "systemes": [
+      [
+       "2-1-2",
+       51
+      ],
+      [
+       "1-2-2",
+       45
+      ],
+      [
+       "attente en zone neutre",
+       2
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       44
+      ],
+      [
+       "moyenne",
+       43
+      ],
+      [
+       "basse (repli)",
+       11
+      ]
+     ]
+    }
+   },
+   "efficacite": {
+    "1-2-2": {
+     "n": 123,
+     "inconnu": 97,
+     "estime": 97,
+     "sortie_est": 76.81499999999994,
+     "perte_est": 20.185000000000013,
+     "sortie": 22,
+     "perte": 4
+    },
+    "2-1-2": {
+     "n": 141,
+     "inconnu": 115,
+     "estime": 115,
+     "sortie_est": 86.58699999999993,
+     "perte_est": 28.413000000000054,
+     "sortie": 19,
+     "perte": 7
+    },
+    "attente en zone neutre": {
+     "n": 3,
+     "inconnu": 3,
+     "estime": 3,
+     "sortie_est": 2.113,
+     "perte_est": 0.887
+    }
+   }
+  },
+  "LUX": {
+   "matchs": [
+    {
+     "id": 84394,
+     "date": "2026-11-21",
+     "adversaire": "CHÂLONS-EN-CHAMPAGNE",
+     "n": 85
+    }
+   ],
+   "n": 85,
+   "systemes": [
+    [
+     "1-2-2",
+     63
+    ],
+    [
+     "2-1-2",
+     21
+    ],
+    [
+     "attente en zone neutre",
+     1
+    ]
+   ],
+   "hauteur": [
+    [
+     "moyenne",
+     39
+    ],
+    [
+     "haute (dans le coin)",
+     34
+    ],
+    [
+     "basse (repli)",
+     12
+    ]
+   ],
+   "tiers": {
+    "1": {
+     "n": 28,
+     "systemes": [
+      [
+       "1-2-2",
+       20
+      ],
+      [
+       "2-1-2",
+       7
+      ],
+      [
+       "attente en zone neutre",
+       1
+      ]
+     ],
+     "hauteur": [
+      [
+       "moyenne",
+       16
+      ],
+      [
+       "haute (dans le coin)",
+       11
+      ],
+      [
+       "basse (repli)",
+       1
+      ]
+     ]
+    },
+    "2": {
+     "n": 35,
+     "systemes": [
+      [
+       "1-2-2",
+       26
+      ],
+      [
+       "2-1-2",
+       9
+      ]
+     ],
+     "hauteur": [
+      [
+       "haute (dans le coin)",
+       17
+      ],
+      [
+       "moyenne",
+       11
+      ],
+      [
+       "basse (repli)",
+       7
+      ]
+     ]
+    },
+    "3": {
+     "n": 22,
+     "systemes": [
+      [
+       "1-2-2",
+       17
+      ],
+      [
+       "2-1-2",
+       5
+      ]
+     ],
+     "hauteur": [
+      [
+       "moyenne",
+       12
+      ],
+      [
+       "haute (dans le coin)",
+       6
+      ],
+      [
+       "basse (repli)",
+       4
+      ]
+     ]
+    }
+   },
+   "efficacite": {
+    "1-2-2": {
+     "n": 63,
+     "sortie": 47,
+     "perte": 12,
+     "degagement": 2,
+     "inconnu": 2,
+     "estime": 2,
+     "sortie_est": 1.35,
+     "perte_est": 0.65
+    },
+    "2-1-2": {
+     "n": 21,
+     "sortie": 14,
+     "perte": 5,
+     "inconnu": 2,
+     "estime": 2,
+     "sortie_est": 1.696,
+     "perte_est": 0.304
+    },
+    "attente en zone neutre": {
+     "n": 1,
+     "perte": 1
+    }
+   }
+  }
+ }
+}

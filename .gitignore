@@ -1,3 +1,16 @@
 __pycache__/
 *.pyc
 .DS_Store
+*.autocalib.json
+*.pt
+hockey_ai/patinoires/
+hockey_ai/matchs/
+hockey_ai/apercu_capture.jpg
+hockey_ai/dataset_numeros/
+hockey_ai/modeles/
+validation/
+hockey_ai/annotations/
+hockey_ai/dataset_equipes/
+hockey_ai/dataset_detection/
+hockey_ai/a_envoyer/
+hockey_ai/videos/

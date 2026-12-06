@@ -68,7 +68,8 @@ function pageEquipe(ab) {
       h += `<div class="card">${h2('Analyse : où se situe notre équipe', 'mesuré', n + ' matchs')}${rangs(comparer(T), e.nom_court)}
         <details class="sous"><summary>Ce que disent les chiffres, en détail</summary><ul class="keys">${tendances(T).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details></div>
         <div class="card">${h2('Axes de progression', 'déduit')}${ax.length ? cartes(ax, 'a', true) : '<p class="muted">Aucun point faible net dans les chiffres pour l\'instant.</p>'}
-        <p class="note">Ils indiquent où regarder, pas la cause : à confirmer à la vidéo et à l'entraînement.</p></div>`;
+        <div id="ax-video"></div>
+        <p class="note">Ils indiquent où regarder, pas la cause : à confirmer à la vidéo et à l'entraînement. Recalculés à chaque nouveau match et à chaque but placé.</p></div>`;
     } else {
       const k = pointsCles(T);
       h += `<div class="card">${h2('Face à ' + esc(e.nom_court) + ' : l\'essentiel', 'déduit')}${blocPoints(k)}<p style="margin:12px 0 0">${lienFiche(T)}</p></div>
@@ -101,8 +102,9 @@ function pageEquipe(ab) {
       <div>${S.duos.length ? table(['Duo (buteur et passeur)', 'Buts ensemble'], S.duos.map(d => [`${esc(D.j[d.a])} + ${esc(D.j[d.b])}`, d.n]), ['', 'n']) : '<p class="muted">Pas encore assez de buts.</p>'}</div></div>`, false, 'mesuré');
     h += pli('Gardiens', table(['Gardien', 'Titulaire', 'Minutes', 'Buts enc.', 'Moy. / match', '% arrêts', 'Tirs reçus', 'Saisons précédentes en D2'], S.gardiens.map(g => [esc(D.j[g.id]), g.tit, Math.round(g.sec / 60), g.enc, g.sec ? (g.enc * 3600 / g.sec).toFixed(2) : '–',
       g.tirs ? (100 * g.tirs / (g.tirs + g.encDet)).toFixed(1) + ' %' : '–', g.tirs ? g.tirs + g.encDet : '–', passe(g.id, true)]), ['', 'n', 'n', 'n', 'n', 'n', 'n', '']) + `<p class="note">% d'arrêts : seulement sur les ${S.detail.length} match(s) où les tirs sont saisis.</p>`, false, 'partiel', `tirs sur ${S.detail.length}/${n} matchs`);
+    // mises en jeu par joueur : tableau gardé (meilleur % d'abord) ; les noms ne sont pas repris dans les axes de progression
     if (det) h += pli('Tirs et engagements', `<div class="grid2"><div>${table(['Date', 'Adversaire', 'Tirs pour', 'Tirs contre', 'Engagements gagnés'], S.detail.map(d => [dateFr(d.j.m.date), lienEq(d.j.adv), d.tp, d.tc, `${d.eg}/${d.et} (${pct(d.eg, d.et)})`]), ['', '', 'n', 'n', 'n'])}</div>
-      <div>${table(['Joueur', 'Gagnés', 'Joués', '%'], S.enga.map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div></div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
+      <div>${table(['Joueur', 'Gagnés', 'Joués', '%'], [...S.enga].sort((a, b) => b.g / b.n - a.g / a.n || b.n - a.n).map(x => [esc(D.j[x.id] || '?'), x.g, x.n, pct(x.g, x.n)]), ['', 'n', 'n', 'n'])}</div></div>`, false, 'partiel', `${S.detail.length}/${n} matchs`);
   } else if (tous.length) h += `<div class="card"><p class="muted">Aucun match pour ce filtre.</p></div>`;
 
   if (!nous) {
@@ -142,6 +144,8 @@ function pageFiche(ab) {
       <h1>${esc(D.eq[me].nom_court)} <span class="muted">contre</span> ${esc(eq.nom_court)}</h1>
       <p class="sub">${M ? `${dateFr(M.date)} à ${heure(M.date)} · ${dom ? 'à domicile' : 'à l\'extérieur'} · ${esc(M.patinoire || '')}` : 'Pas de match programmé entre les deux équipes'}${rg(O) ? ` · ${esc(eq.nom_court)} ${rg(O)}<sup>e</sup>, ${esc(D.eq[me].nom_court)} ${rg(me)}<sup>e</sup> de la poule` : ''}</p>
       ${blocPoints(k)}
+      <div class="card zt" id="zones" data-o="${eq.abreviation}"></div>
+      <div class="card fc" id="forecheck" data-o="${eq.abreviation}"></div>
       <div class="grid2"><div class="card">${h2('Nous contre eux', 'mesuré', `${profil(me).n} et ${Q.n} matchs`)}${rangs(comparer(me).filter(c => !/^(t2|premier|provm)/.test(c.k)), D.eq[me].nom_court, comparer(O), eq.nom_court)}</div>
       <div class="card">${h2('Leurs joueurs à surveiller', 'mesuré')}${barresJoueurs(top, x => fleche(F, x.id))}
         ${g[0] ? `<p class="lg"><b>Gardien :</b> ${g.slice(0, 2).map(x => `${esc(nomJ(x.id))}, ${x.tit} titularisation(s), ${f1(x.enc * 3600 / x.sec)} buts encaissés par match`).join(' ; ')}.</p>` : ''}</div></div>
@@ -242,18 +246,90 @@ function pageLignes(ab) {
     <div class="card">${h2('Résultat', 'déduit')}<div id="res-lignes">${resLignes()}</div></div>`;
 }
 
-/* ---------- analyses vidéo par IA (à venir) ---------- */
+/* ---------- analyses vidéo ---------- */
 function pageVideo() {
-  return `<h1>Analyses vidéo IA</h1><p class="sub">En préparation</p>
-    <div class="card"><h2>Ce que cet onglet apportera</h2>
-    <p>Les feuilles de match disent qui a marqué, quand, et qui a été pénalisé. Elles ne disent pas comment le jeu s'est déroulé. Les statistiques qui manquent aujourd'hui seront tirées des vidéos des matchs, analysées par intelligence artificielle, puis affichées ici à côté des données FFHG.</p></div>
-    <div class="card"><h2>Statistiques prévues</h2>${cartes([
+  return `<div id="tirs"><p class="muted">Chargement de la carte des tirs…</p></div>
+    <details class="card"><summary>Autres analyses prévues</summary>${cartes([
       ['Entrées et sorties de zone', 'Réussies ou perdues, en contrôle ou par dégagement, par joueur et par ligne.'],
       ['Pertes et récupérations de palet', 'Où elles se produisent sur la glace et qui est concerné.'],
-      ['Localisation des tirs', 'D\'où partent les tirs pour et contre, et lesquels sont de vraies occasions.'],
+      ['Localisation des buts marqués', 'Même carte pour les buts de Brest, puis pour les adversaires.'],
       ['Temps de glace et lignes réelles', 'Qui joue avec qui et combien de temps, au lieu de le déduire des seuls buts.'],
-      ['Origine des buts', 'Ce qui s\'est passé dans les secondes qui précèdent chaque but marqué ou encaissé.']], 'i')}</div>
-    <div class="card"><h2>Où en est-on</h2><p>Rien n'est encore calculé à partir de la vidéo : les autres onglets reposent uniquement sur les feuilles de match. Cet onglet se remplira dès que les vidéos des matchs seront disponibles et analysées. D'ici là, les encarts marqués « déduit » ailleurs dans le site sont justement ceux que la vidéo permettra de vérifier.</p></div>`;
+      ['Origine des buts', 'Ce qui s\'est passé dans les secondes qui précèdent chaque but marqué ou encaissé.']], 'i')}</details>`;
+}
+
+function monterZones(ab) {
+  let el = $('#zones');
+  if (!el && ab && D.ab[ab]) {                       // fiche équipe : encart ajouté avant « Lignes probables » (sinon à la fin)
+    el = document.createElement('div');
+    el.className = 'card zt'; el.id = 'zones';
+    const ref = [...document.querySelectorAll('#app .card')].find(c => /Lignes probables/.test(c.textContent.slice(0, 40)));
+    ref ? ref.before(el) : $('#app').append(el);
+  }
+  if (!el || !window.ZonesTir) return;
+  ZonesTir.donnees().then(d => {
+    if (!d || !document.body.contains(el)) return el && el.remove();
+    if (ab) return ZonesTir.equipe(el, d, ab, D.ab[ab].nom_court);
+    const me = moi(), O = el.dataset.o;
+    ZonesTir.fiche(el, d, D.eq[me].abreviation, D.eq[me].nom_court, O, D.ab[O] ? D.ab[O].nom_court : O);
+  });
+}
+// axes de progression tirés des buts placés sur la vidéo (buts marqués et encaissés de notre équipe)
+function monterAxesVideo() {
+  const el = $('#ax-video');
+  if (!el || !window.ZonesTir || !ZonesTir.axes) return;
+  ZonesTir.donnees().then(d => {
+    if (!d || !document.body.contains(el)) return;
+    const z = ZonesTir.axes(d, D.eq[moi()].abreviation);
+    if (!z.n) return;
+    el.innerHTML = `<h3 style="margin:14px 0 6px">D'après les buts placés sur la vidéo <span class="badge b-p">partiel</span></h3>
+      ${z.axes.length ? cartes(z.axes, 'a', true) : '<p class="muted">Rien de net dans la position des buts pour l\'instant.</p>'}
+      ${z.resume ? `<p class="note">${esc(z.resume)}</p>` : ''}<p class="note">${z.n} buts placés à la main sur la vidéo, mis à jour le ${esc(z.maj)}.</p>`;
+  });
+}
+function monterForecheck(ab) {
+  let el = $('#forecheck');
+  if (!el && ab && D.ab[ab]) {                          // fiche équipe : encart ajouté avant « Lignes probables »
+    el = document.createElement('div');
+    el.className = 'card fc'; el.id = 'forecheck';
+    const ref = [...document.querySelectorAll('#app .card')].find(c => /Lignes probables/.test(c.textContent.slice(0, 40)));
+    ref ? ref.before(el) : $('#app').append(el);
+  }
+  if (!el || !window.Forecheck) return;
+  let O = ab || el.dataset.o;
+  Promise.all([Forecheck.donnees(), window.ZonesTir ? ZonesTir.donnees() : null]).then(([d, z]) => {
+    if (!document.body.contains(el)) return;
+    const choix = $('#fc-choix');                       // onglet Forecheck : une équipe par bouton, prochain adversaire par défaut
+    if (choix && d && d.equipes) {
+      const dispo = Object.keys(d.equipes);
+      if (!O || !d.equipes[O]) {
+        const p = prochain(), adv = p && D.eq[p.dom_id === moi() ? p.ext_id : p.dom_id];
+        O = adv && d.equipes[adv.abreviation] ? adv.abreviation : dispo[0];
+        const h = $('#app .fc-seul h1');
+        if (h && O && D.ab[O]) h.textContent = 'Forecheck de ' + D.ab[O].nom_court;
+      }
+      const p = prochain(), advP = p && D.eq[p.dom_id === moi() ? p.ext_id : p.dom_id];
+      choix.innerHTML = dispo.map(a => { const e = d.equipes[a], nom = D.ab[a] ? D.ab[a].nom_court : a;
+        return `<a class="fc-b${a === O ? ' on' : ''}" href="#/forecheck/${a}">${esc(nom)}<small>${e.matchs.length} match${e.matchs.length > 1 ? 's' : ''} · ${e.n} cas${advP && advP.abreviation === a ? ' · prochain adversaire' : ''}</small></a>`; }).join('');
+    }
+    if (!d || !d.equipes || !d.equipes[O]) {
+      if ($('#app .fc-seul')) el.innerHTML = '<p class="muted">Pas encore d\'analyse du forecheck pour cette équipe.</p>'; else el.remove();
+      return;
+    }
+    const buts = z ? z.matchs.filter(m => m.analyse && m.analyse.equipe === O && m.analyse.sens === 'marques').flatMap(m => m.buts.filter(b => b.distance != null)) : null;
+    Forecheck.rendre(el, d, O, D.ab[O] ? D.ab[O].nom_court : O, D.eq[moi()].nom_court, buts);
+  });
+}
+function pageForecheck(ab) {
+  const O = ab && D.ab[ab] ? ab : '';
+  return `<div class="fc-seul"><p class="sur">Analyse vidéo</p><h1>Forecheck${O ? ' de ' + esc(D.ab[O].nom_court) : ''}</h1>
+    <p class="sub">Comment l'équipe met la pression quand l'adversaire relance depuis sa zone.${O ? ` <a href="#/fiche/${O}">Fiche de match complète →</a>` : ''}</p>
+    <div class="fc-choix" id="fc-choix"></div>
+    <div class="card fc" id="forecheck" data-o="${O}"></div></div>`;
+}
+function monterTirs() {
+  fetch('data/buts.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { const el = $('#tirs'); if (el) TirsBrest(el, d); })
+    .catch(() => { const el = $('#tirs'); if (el) el.innerHTML = '<p class="muted">Carte des tirs indisponible pour le moment.</p>'; });
 }
 
 /* ---------- accueil ---------- */
@@ -276,7 +352,13 @@ function route(garder) {
   if (page !== 'equipe') FILTRE = 'saison';
   const ab = page === 'equipe' ? arg.toUpperCase() : '';
   $('#app').innerHTML = accord(page === 'equipe' ? pageEquipe(ab) : page === 'fiche' ? pageFiche(arg.toUpperCase()) : page === 'debrief' ? pageDebrief(+arg || 0)
-    : page === 'lignes' ? pageLignes(arg.toUpperCase()) : page === 'video' ? pageVideo() : pageAccueil());
+    : page === 'lignes' ? pageLignes(arg.toUpperCase()) : page === 'video' ? pageVideo() : page === 'forecheck' ? pageForecheck(arg.toUpperCase()) : page === 'classements' ? pageClassements() : pageAccueil());
+  $('#app').classList.toggle('large', page === 'video');
+  if (page === 'video') monterTirs();
+  if (page === 'classements') montrerClassements();
+  if (page === 'fiche' || page === 'equipe') monterZones(page === 'equipe' ? ab : '');
+  if (page === 'equipe') monterAxesVideo();
+  if (page === 'fiche' || page === 'equipe' || page === 'forecheck') monterForecheck(page === 'fiche' ? '' : (page === 'forecheck' ? arg.toUpperCase() : ab));
   const cur = page === 'equipe' ? (ab === ME ? 'equipe' : '') : page;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
   $('#team-select').value = page === 'equipe' && ab !== ME ? ab : '';

@@ -224,9 +224,159 @@ function preconisations(O, M) {
   const arr = arrivees(O).filter(a => a.b + a.a > 0 || a.passe.length).slice(0, 3);
   if (arr.length) R.push(['Arrivées en cours de saison', arr.map(a => phraseArrivee(O, a)).join(' ')]);
   const ab = absences(O);
-  if (ab.length) R.push(['Absents à leur dernier match', `${liste(ab.map(a => `${nomJ(a.id)} (${a.manq} match(s) manqué(s), ${(() => { const p = S.joueurs.find(x => x.id === a.id); return p ? `${p.b + p.a} pts en ${p.mj} matchs` : ''; })()})`))}. Cause non publiée (blessure, suspension ou choix) : à vérifier avant le match.`]);
+  if (ab.length) {   // les plus productifs d'abord, 4 au plus
+    const pj = a => S.joueurs.find(x => x.id === a.id), ppm = a => { const p = pj(a); return p && p.mj ? (p.b + p.a) / p.mj : 0; };
+    const l = [...ab].sort((a, b) => ppm(b) - ppm(a)), vus = l.slice(0, 4), reste = l.length - vus.length;
+    R.push(['Absents à leur dernier match', `${liste(vus.map(a => `${nomJ(a.id)} (${a.manq} match(s) manqué(s), ${(() => { const p = pj(a); return p ? `${p.b + p.a} pts en ${p.mj} matchs` : ''; })()})`).concat(reste ? [`${reste} autre(s) joueur(s) moins utilisé(s)`] : []))}. Cause non publiée (blessure, suspension ou choix) : à vérifier avant le match.`, null, l.some(a => ppm(a) >= 0.7) ? 3.6 : 2.2]);
+  }
   if (P.S.enga.length) { const e = P.S.enga.filter(x => x.n >= 15).sort((a, b) => b.g / b.n - a.g / a.n)[0]; if (e) R.push(['Engagements clés', `Mises en jeu défensives et fins de période : les confier au centre le plus fiable de ${nB} (${pct(e.g, e.n)} sur ${e.n}).`]); }
   const H = historique(O).cont;
   if (H.now && H.buts) R.push(['Ce que vaut l\'historique', `${H.restes} des ${H.now} joueurs étaient déjà au club en ${sais(H.prec)} et pesaient ${pct(H.butsRestes, H.buts)} des buts : ${H.butsRestes / H.buts < 0.4 ? 'l\'équipe a beaucoup changé, se fier d\'abord aux matchs de cette saison.' : 'les tendances de la saison passée restent parlantes.'}`]);
+  const plus = anglesPlus(O, B, nO, nB, proch);
+  // le créneau précis remplace la remarque générale sur la fin de match
+  if (plus.some(x => x[0] === 'Leur créneau faible' && /5[05]e/.test(x[1]))) { const i = R.findIndex(x => x[0] === 'Insister en fin de match'); if (i >= 0) R.splice(i, 1); }
+  return R.concat(plus);
+}
+
+/* ---------- angles précis : chaque point part d'un fait mesuré sur les feuilles de match ----------
+   [titre, texte (1re phrase = le fait, la suite = la piste), type e/v, poids (force du fait, pour choisir quoi montrer)] */
+const FAMILLES = [
+  { re: /^(ACC|OBS|RET|RE-C|TRE)$/, nom: 'de retard (accrocher, retenir, faire trébucher, obstruction)',
+    piste: 'Ce sont des fautes de joueurs battus en vitesse : porter le palet vite dans l\'axe, jouer en appui et attaquer leurs défenseurs en un-contre-un.' },
+  { re: /^(CIN|HAU|CRO|PIQ)$/, nom: 'de crosse (cinglage, crosse haute, charge avec la crosse)',
+    piste: 'Garder le palet près du corps le long des bandes et aller au duel devant leur cage, là où les crosses se lèvent.' },
+  { re: /^(DUR|INC|PRO|GEN|COU|CTC|BAG)$/, nom: 'd\'engagement physique (dureté, charge incorrecte, projection, coups)',
+    piste: 'Ne pas répondre après le coup de sifflet et continuer à finir les mises en échec proprement : leur nervosité se paie en supériorités.' }];
+const _FAM = {};
+function partFamilles(pens) {            // part de chaque famille dans une liste de pénalités mineures/majeures
+  const l = pens.filter(p => p.minutes === 2 || p.minutes === 5);
+  return { n: l.length, f: FAMILLES.map(F => l.filter(p => F.re.test(p.code || '')).length) };
+}
+function famillesD2() {
+  if (_FAM[CUR]) return _FAM[CUR];
+  const ids = new Set(D.joues.map(m => m.id));
+  return _FAM[CUR] = partFamilles(D.penalites.filter(p => ids.has(p.match_id)));
+}
+// écart au score de l'équipe T juste avant l'instant t
+const ecart = (T, mid, t) => (D.butsM[mid] || []).filter(b => b.temps < t).reduce((s, b) => s + (b.equipe_id === T ? 1 : -1), 0);
+// secondes passées menée / à égalité / en tête dans un match
+function tempsScore(T, m) {
+  const fin = m.fin === 'S' ? 3600 : Math.max(3600, ...(D.butsM[m.id] || []).map(b => b.temps)), r = { mene: 0, egal: 0, tete: 0 };
+  let t0 = 0, sc = 0;
+  for (const b of (D.butsM[m.id] || [])) { r[sc < 0 ? 'mene' : sc > 0 ? 'tete' : 'egal'] += b.temps - t0; t0 = b.temps; sc += b.equipe_id === T ? 1 : -1; }
+  r[sc < 0 ? 'mene' : sc > 0 ? 'tete' : 'egal'] += Math.max(0, fin - t0);
+  return r;
+}
+const minute = i => i === 0 ? 'les 5 premières minutes du match' : `entre la ${i * 5}e et la ${i * 5 + 5}e minute`;
+
+function anglesPlus(O, B, nO, nB, proch) {
+  const Q = profil(O), S = Q.S, P = profil(B), R = [], n = Q.n;
+  if (n < 3) return R;
+  const top = S.joueurs[0];
+
+  // 1. leurs fautes typiques, comparées à la D2
+  const F = partFamilles(S.pens), F2 = famillesD2();
+  if (F.n >= 8) {
+    const k = F.f.map((x, i) => ({ i, x, part: x / F.n, moy: F2.f[i] / F2.n })).sort((a, b) => (b.part - b.moy) - (a.part - a.moy))[0];
+    if (k.x >= 5 && k.part - k.moy >= 0.08) R.push(['Leurs fautes typiques', `${k.x} de leurs ${F.n} pénalités sont des fautes ${FAMILLES[k.i].nom}, soit ${pc(k.part)} contre ${pc(k.moy)} en moyenne en D2. ${FAMILLES[k.i].piste}`, 'e', 2 + 10 * (k.part - k.moy)]);
+  }
+
+  // 2. pénalités selon le score : craquent-ils quand ils sont menés ?
+  let tm = 0, tA = 0, pm = 0, pA = 0;
+  for (const j of S.js) { const ts = tempsScore(O, j.m); tm += ts.mene; tA += ts.egal + ts.tete; }
+  for (const p of S.pens.filter(p => p.minutes === 2 || p.minutes === 5)) (ecart(O, p.match_id, p.temps) < 0 ? pm++ : pA++);
+  if (tm >= 1800 && pm >= 5 && tA && pA) {
+    const rM = pm * 3600 / tm, rA = pA * 3600 / tA;
+    if (rM >= 1.5 * rA) R.push(['Les mener au score les fait craquer', `Menés, ${nO} prend une pénalité toutes les ${Math.round(tm / 60 / pm)} minutes ; à égalité ou en tête, une toutes les ${Math.round(tA / 60 / pA)} minutes (${pm} pénalités en ${Math.round(tm / 60)} minutes menés). Prendre l'avantage puis garder le palet en zone offensive : les supériorités viennent ensuite.`, 'e', 2 + rM / rA]);
+    else if (rA >= 1.6 * rM && pA >= 8) R.push(['Ils se relâchent quand ils mènent', `En tête ou à égalité, ${nO} prend une pénalité toutes les ${Math.round(tA / 60 / pA)} minutes, contre une toutes les ${Math.round(tm / 60 / pm)} minutes quand il est mené. Rester au contact au score : leurs fautes arrivent quand ils pensent avoir le match en main.`, 'e', 1.5 + rA / rM / 2]);
+  }
+
+  // 3. bilan contre le haut et le bas du classement
+  const cl = classement(B), rang = Object.fromEntries(cl.map((r, i) => [r.id, i + 1])), moitie = Math.ceil(cl.length / 2);
+  const hautJ = S.js.filter(j => rang[j.adv] <= moitie), basJ = S.js.filter(j => rang[j.adv] > moitie);
+  if (hautJ.length >= 2 && basJ.length >= 2) {
+    const ppm = a => a.reduce((s, j) => s + j.pts, 0) / a.length, mb = (a, k) => f1(a.reduce((s, j) => s + j[k], 0) / a.length);
+    const txt = `Contre la première moitié du classement : ${bilan(hautJ)}, ${mb(hautJ, 'bp')} buts marqués et ${mb(hautJ, 'bc')} encaissés par match. Contre la seconde moitié : ${bilan(basJ)}, ${mb(basJ, 'bp')} et ${mb(basJ, 'bc')}.`;
+    const rB = rang[B] <= moitie;
+    if (ppm(basJ) - ppm(hautJ) >= 1.2 && rB) R.push(['Un bilan fait contre le bas du tableau', `${txt} ${nB} est ${rang[B]}e : le match se jouera sur leur version « haut de tableau », pas sur leur moyenne de la saison.`, 'e', 1.5 + ppm(basJ) - ppm(hautJ)]);
+    else if (ppm(hautJ) >= ppm(basJ) - 0.3 && ppm(hautJ) >= 1.8) R.push(['Ils montent d\'un cran contre les meilleurs', `${txt} Ne pas se fier à leur classement : ils se mobilisent pour les gros matchs.`, 'v', 2.5 + ppm(hautJ) - ppm(basJ)]);
+  }
+
+  // 4. leur meilleur pointeur muet = défaite ?
+  if (top && top.b + top.a >= 6) {
+    const avec = [], sans = [];
+    for (const j of S.js) {
+      if (!(D.compM[j.m.id] || []).some(c => c.joueur_id === top.id)) continue;
+      const pts = (D.butsM[j.m.id] || []).filter(b => b.equipe_id === O && [b.buteur_id, b.assist1_id, b.assist2_id].includes(top.id)).length;
+      (pts ? avec : sans).push(j);
+    }
+    const v = a => a.filter(j => j.v).length / a.length;
+    if (avec.length >= 2 && sans.length >= 2 && v(avec) - v(sans) >= 0.4) R.push(['Priver leur meilleur pointeur de points', `Quand ${nomJ(top.id)} marque ou fait une passe, ${nO} est à ${bilan(avec)} ; quand il est muet, ${bilan(sans)}. Un défenseur et le centre qui suivent ses présences, sans le lâcher en zone neutre.`, 'e', 2 + 3 * (v(avec) - v(sans))]);
+    else if (avec.length >= 2 && sans.length >= 2 && v(sans) >= 0.6) R.push(['Le neutraliser ne suffit pas', `Même quand ${nomJ(top.id)} est muet, ${nO} gagne (${bilan(sans)}). Le danger est réparti : surveiller toutes les lignes plutôt qu'un seul joueur.`, 'v', 2 + v(sans)]);
+  }
+
+  // 5. menace répartie ou concentrée
+  const buteurs = new Set(S.pour.map(b => b.buteur_id)).size, ids3 = new Set(S.joueurs.slice(0, 3).map(p => p.id));
+  const impl = S.pour.filter(b => [b.buteur_id, b.assist1_id, b.assist2_id].some(x => ids3.has(x))).length;
+  if (S.pour.length >= 15 && impl / S.pour.length <= 0.5 && buteurs >= 10) R.push(['Une menace répartie', `${buteurs} buteurs différents et seulement ${pct(impl, S.pour.length)} des buts pour leurs trois meilleurs pointeurs. Pas de ligne à cibler : la discipline défensive de chaque ligne compte plus qu'un marquage individuel.`, 'v', 2.5]);
+
+  // 6. défenseurs qui marquent
+  const dB = S.pour.filter(b => (S.joueurs.find(p => p.id === b.buteur_id) || {}).poste === 'D'), tousD = D.buts.filter(b => D.m[b.match_id] && D.m[b.match_id].saison === CUR && D.m[b.match_id].phase === 'P');
+  const partD = tousD.length ? tousD.filter(b => { const c = (D.compM[b.match_id] || []).find(x => x.joueur_id === b.buteur_id); return c && c.poste === 'D'; }).length / tousD.length : 0;
+  if (S.pour.length >= 12 && dB.length >= 4 && dB.length / S.pour.length >= partD + 0.07) {
+    const qui = Object.entries(by(dB, b => b.buteur_id)).sort((a, b) => b[1].length - a[1].length).slice(0, 2).map(([id, l]) => `${nomJ(+id)} (${l.length})`);
+    R.push(['Leurs défenseurs marquent', `${dB.length} des ${S.pour.length} buts de ${nO} (${pct(dB.length, S.pour.length)}) sont marqués par des défenseurs, contre ${pc(partD)} en moyenne en D2 : ${liste(qui)}. Ailier côté palet haut sur leur défenseur, lignes de tir fermées depuis la ligne bleue.`, 'v', 2 + 10 * (dB.length / S.pour.length - partD)]);
+  }
+
+  // 7. créneau de 5 minutes le plus faible et le plus fort
+  const mC = S.contre.length / 12, mP = S.pour.length / 12;
+  const iC = S.tranches.slice(0, 12).reduce((bi, x, i, a) => x.c > a[bi].c ? i : bi, 0), iP = S.tranches.slice(0, 12).reduce((bi, x, i, a) => x.p > a[bi].p ? i : bi, 0);
+  if (S.tranches[iC].c >= 4 && S.tranches[iC].c >= 1.8 * mC) R.push(['Leur créneau faible', `${S.tranches[iC].c} des ${S.contre.length} buts encaissés par ${nO} tombent ${minute(iC).replace(/^les/, 'dans les')}, contre ${f1(mC)} en moyenne par tranche de 5 minutes. ${nB} sur ce créneau : ${P.S.tranches[iC].p} marqués, ${P.S.tranches[iC].c} encaissés. Préparer les changements pour avoir la ligne la plus en forme sur la glace à ce moment-là.`, 'e', 1.5 + S.tranches[iC].c / mC / 1.5]);
+  if (S.tranches[iP].p >= 5 && S.tranches[iP].p >= 1.8 * mP) R.push(['Leur temps fort', `${S.tranches[iP].p} des ${S.pour.length} buts de ${nO} sont marqués ${minute(iP).replace(/^les/, 'dans les')} (${f1(mP)} en moyenne par tranche de 5 minutes). Présences courtes et jeu simple en sortie de zone sur ce passage.`, 'v', 1.5 + S.tranches[iP].p / mP / 1.5]);
+
+  // 8. reprises après la pause
+  const debut = l => l.filter(b => b.periode >= 2 && b.periode <= 3 && (b.temps - 1) % 1200 < 120).length, dC = debut(S.contre), dP = debut(S.pour);
+  if (dC >= 3) R.push(['Leurs reprises de tiers', `${nO} a encaissé ${dC} buts dans les deux premières minutes du 2e ou du 3e tiers. Commencer les tiers avec la ligne qui attaque le mieux et tirer tôt.`, 'e', 1.5 + dC / 2]);
+  if (dP >= 3) R.push(['Ils sortent fort du vestiaire', `${nO} a marqué ${dP} buts dans les deux premières minutes du 2e ou du 3e tiers. Première présence du tiers : jeu simple, palet profond.`, 'v', 1.5 + dP / 2]);
+
+  // 9. matchs serrés
+  const serres = S.js.filter(j => Math.abs(j.bp - j.bc) <= 1 || j.m.fin !== 'S');
+  if (serres.length >= 3) {
+    const v = serres.filter(j => j.v).length / serres.length;
+    if (v <= 0.34) R.push(['Les matchs serrés leur échappent', `Dans les matchs à un but d'écart ou en prolongation, ${nO} est à ${bilan(serres)}. Rester au contact jusqu'au bout : un match qui reste serré en fin de 3e tiers tourne souvent contre eux.`, 'e', 2 + (0.34 - v) * 4 + serres.length / 6]);
+    else if (v >= 0.75) R.push(['Ils gagnent les matchs serrés', `Dans les matchs à un but d'écart ou en prolongation, ${nO} est à ${bilan(serres)}. Ne pas attendre la fin du match pour faire la différence.`, 'v', 2 + (v - 0.75) * 4 + serres.length / 6]);
+  }
+
+  // 10. rotation des gardiens
+  const G = S.gardiens.filter(g => g.tit >= 2);
+  if (G.length >= 2) {
+    const tit = g => S.js.filter(j => D.gardiens_presence.some(x => x.match_id === j.m.id && x.equipe_id === O && x.joueur_id === g.id && x.entree === 0));
+    const l = G.slice(0, 2).map(g => ({ g, js: tit(g), moy: g.enc * 3600 / (g.sec || 1) })), dern = S.js.slice(-1)[0], dG = dern && l.find(x => x.js.includes(dern));
+    if (Math.abs(l[0].moy - l[1].moy) >= 0.8) R.push(['Deux gardiens, deux visages', `${l.map(x => `${nomJ(x.g.id)} : ${x.g.tit} titularisations, ${bilan(x.js)}, ${f1(x.moy)} buts encaissés par match`).join(' ; ')}.${dG ? ` Titulaire au dernier match : ${nomJ(dG.g.id)}.` : ''} Regarder qui est dans la cage à l'échauffement ; si c'est ${nomJ((l[0].moy > l[1].moy ? l[0] : l[1]).g.id)}, multiplier les tirs dès la première minute.`, 'e', 2 + Math.abs(l[0].moy - l[1].moy)]);
+  }
+
+  // 11. supériorité qui frappe sur la mise en jeu
+  const vite = S.ppDelais.filter(x => x <= 30).length;
+  if (S.ppDelais.length >= 4 && vite / S.ppDelais.length >= 0.45) R.push(['Leur supériorité frappe d\'entrée', `${vite} des ${S.ppDelais.length} buts de ${nO} en supériorité tombent dans les 30 premières secondes. La mise en jeu qui suit la pénalité est décisive : y envoyer le centre le plus sûr et dégager au premier palet récupéré.`, 'v', 2 + 3 * vite / S.ppDelais.length]);
+
+  // 12. dynamique
+  const d3 = S.js.slice(-3);
+  let serie = 0; for (let i = S.js.length - 1; i >= 0 && S.js[i].v === S.js[S.js.length - 1].v; i--) serie++;
+  if (S.js.length >= 6 && serie >= 3) {
+    const g = S.js[S.js.length - 1].v, m3 = k => f1(d3.reduce((s, j) => s + j[k], 0) / 3);
+    R.push([g ? 'Une équipe en série' : 'Une équipe qui doute', `${nO} reste sur ${serie} ${g ? 'victoires' : 'défaites'} de suite (${S.js.slice(-serie).map(j => `${j.bp}-${j.bc} ${j.dom ? 'contre' : 'à'} ${D.eq[j.adv].nom_court}`).join(', ')}). Sur les 3 derniers matchs : ${m3('bp')} buts marqués et ${m3('bc')} encaissés par match.${g ? ' Attendre une équipe en confiance : bien entamer pour ne pas la laisser dérouler.' : ' Marquer tôt peut faire ressortir le doute.'}`, g ? 'v' : 'e', 1.5 + serie / 2]);
+  }
+
+  // 13. confrontations récentes
+  const h2h = D.finis.filter(m => m.saison >= CUR - 1 && ((m.dom_id === B && m.ext_id === O) || (m.dom_id === O && m.ext_id === B)) && (!AVANT || m.date < AVANT));
+  if (h2h.length) {
+    const ls = h2h.map(m => { const j = jeu(B, m), bO = (D.butsM[m.id] || []).filter(b => b.equipe_id === O);
+      const sup = bO.filter(b => /^SUP/.test(b.situation || '')).length;
+      return `${dateFr(m.date)} ${sais(m.saison)} ${j.dom ? 'à Brest' : 'chez eux'} : ${nB} ${j.bp}-${j.bc}${m.fin !== 'S' ? ` (${m.fin === 'TAB' ? 'tirs au but' : 'prolongation'})` : ''}${sup ? `, dont ${sup} but(s) de ${nO} en supériorité` : ''}`; });
+    const bO = h2h.flatMap(m => (D.butsM[m.id] || []).filter(b => b.equipe_id === O)), qui = Object.entries(by(bO, b => b.buteur_id)).filter(([, l]) => l.length >= 2).sort((a, b) => b[1].length - a[1].length).slice(0, 2);
+    const cette = h2h.filter(m => m.saison === CUR), vB = h2h.filter(m => jeu(B, m).v).length, vC = cette.filter(m => jeu(B, m).v).length;
+    const bon = cette.length ? vC * 2 > cette.length || (vC * 2 === cette.length && vB * 2 > h2h.length) : vB * 2 > h2h.length;
+    R.push(['Nos derniers face-à-face', `${ls.join(' ; ')}.${qui.length ? ` Ils nous ont marqué ${bO.length} buts, dont ${liste(qui.map(([id, l]) => `${l.length} par ${nomJ(+id)}`))}.` : ''}`, bon ? 'e' : 'v', 1.5 + h2h.length / 2]);
+  }
   return R;
 }

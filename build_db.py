@@ -46,10 +46,10 @@ def main():
         db.execute("INSERT OR IGNORE INTO joueurs VALUES(?,?,?)", (p["id"], p["nom_complet"], p.get("code_adherent")))
         return p["id"]
     clubs = {}
-    for ph in sorted(json.load(open(f"{RAW}/phases.json")), key=lambda p: p["saison"]):
+    for ph in sorted(json.load(open(f"{RAW}/phases.json", encoding="utf-8")), key=lambda p: p["saison"]):
         fichier = f"{RAW}/rencontres_{ph['phase_id']}.json"
         if not os.path.exists(fichier): continue      # phase pas encore téléchargée
-        for m in json.load(open(fichier)):
+        for m in json.load(open(fichier, encoding="utf-8")):
             for t in (m["receveur"], m["visiteur"]):
                 club = re.match(r"\s*(\d+)", t["libelle"]).group(1)
                 clubs[club] = t["id"]                    # l'identifiant le plus récent du club l'emporte
@@ -62,7 +62,7 @@ def main():
                 dom, ext, sc.get(dom) if played else None, sc.get(ext) if played else None,
                 m["victoire_par"] if played else None, (m.get("lieu_de_pratique") or {}).get("nom"), None, 0))
     for f in sorted(glob.glob(f"{RAW}/match_*.json")):
-        d = json.load(open(f)); mid = int(f.split("_")[-1][:-5])
+        d = json.load(open(f, encoding="utf-8")); mid = int(f.split("_")[-1][:-5])
         if not db.execute("SELECT 1 FROM matchs WHERE id=?", (mid,)).fetchone(): continue
         dom, ext = d["receveur"]["id"], d["visiteur"]["id"]
         part = {}

@@ -22,15 +22,22 @@ const fleche = (F, id) => { const x = F.j[id]; if (!x || !x.tend) return ''; con
 const TYPE = { 'Ne pas subir l\'entame': 'v', 'Imposer le rythme dès le 1er tiers': 'e', 'Le 1er tiers sera décisif': 'v', 'Garder de la fraîcheur pour le 3e tiers': 'v', 'Insister en fin de match': 'e',
   'Rester hors du banc des pénalités': 'v', 'Provoquer des fautes': 'e', 'Ne pas compter sur la supériorité': 'v', 'Prudence en supériorité': 'v', 'Joueurs à neutraliser': 'v', 'Marquer en premier': 'e',
   'Ouvrir le score ne suffit pas': 'v', 'Juste après un but': 'e', 'Profiter d\'un banc court': 'e', 'Arrivées en cours de saison': 'v', 'Absents à leur dernier match': 'e' };
+// poids des points « généraux » : ils ne passent devant que si rien de plus précis n'est trouvé
+const POIDS = { 'Joueurs à neutraliser': 9, 'Absents à leur dernier match': 3.2, 'Arrivées en cours de saison': 2, 'Provoquer des fautes': 2.6, 'Rester hors du banc des pénalités': 2.6,
+  'Ne pas compter sur la supériorité': 2, 'Prudence en supériorité': 2.4, 'Marquer en premier': 1.6, 'Ouvrir le score ne suffit pas': 1.6, 'Profiter d\'un banc court': 2.2,
+  'Ne pas subir l\'entame': 1.4, 'Imposer le rythme dès le 1er tiers': 1.2, 'Le 1er tiers sera décisif': 1.2, 'Garder de la fraîcheur pour le 3e tiers': 1.8, 'Insister en fin de match': 1.4, 'Juste après un but': 1 };
 function pointsCles(O, M) {
-  const B = moi(), r = preconisations(O, M), nB = D.eq[B].nom_court, nO = D.eq[O].nom_court;
-  const e = r.filter(x => TYPE[x[0]] === 'e'), v = r.filter(x => TYPE[x[0]] === 'v').sort((a, b) => (b[0] === 'Joueurs à neutraliser') - (a[0] === 'Joueurs à neutraliser'));
+  const B = moi(), r = preconisations(O, M), nB = D.eq[B].nom_court, nO = D.eq[O].nom_court, typ = x => x[2] || TYPE[x[0]], pds = x => x[3] ?? POIDS[x[0]] ?? 2;
+  const e = r.filter(x => typ(x) === 'e'), v = r.filter(x => typ(x) === 'v');
   const co = Object.fromEntries(comparer(O).map(c => [c.k, c]));
   comparer(B).filter(c => !/^pts/.test(c.k) && co[c.k]).sort((x, y) => Math.abs(co[y.k].rang - y.rang) - Math.abs(co[x.k].rang - x.rang)).forEach(c => {
     const o = co[c.k], d = o.rang - c.rang, txt = `${nB} ${c.fmt(c.v)} (${c.rang}e en D2), ${nO} ${o.fmt(o.v)} (${o.rang}e).`;
-    if (d >= 6) e.push(['Avantage Brest : ' + c.lab.toLowerCase(), txt]); else if (d <= -6) v.push(['Avantage adverse : ' + c.lab.toLowerCase(), txt]);
+    if (d >= 6) e.push(['Avantage Brest : ' + c.lab.toLowerCase(), txt, 'e', Math.min(3.4, 1 + d / 6)]); else if (d <= -6) v.push(['Avantage adverse : ' + c.lab.toLowerCase(), txt, 'v', Math.min(3.4, 1 + -d / 6)]);
   });
-  const E = e.slice(0, 3), V = v.slice(0, 3);
+  // les faits les plus marqués d'abord, et jamais deux points sur le même sujet (ex. deux points « 1er tiers »)
+  const choisir = l => { const out = [], vus = new Set(), sujet = t => /tiers|entame|rythme|fin de match|créneau|temps fort/i.test(t) ? 'temps' : /supériorité|fautes|pénalit|banc des/i.test(t) ? 'pen' : t;
+    for (const x of [...l].sort((a, b) => pds(b) - pds(a))) { const s = sujet(x[0]); if (vus.has(s)) continue; vus.add(s); out.push(x); if (out.length === 3) break; } return out; };
+  const E = choisir(e), V = choisir(v);
   return { e: E, v: V, reste: r.filter(x => !E.includes(x) && !V.includes(x)) };
 }
 const blocPoints = k => `<div class="grid2"><div><h3 class="e">▲ À exploiter</h3>${k.e.length ? cartes(k.e, 'e', true) : '<p class="muted">Aucun point net dans les chiffres.</p>'}</div>
@@ -184,7 +191,12 @@ function debrief(M) {
     'Marquer en premier': () => premier ? [`Premier but : ${D.eq[premier.equipe_id].nom_court} à ${mmss(premier.temps)}.`, premier.equipe_id === B ? 'ok' : 'ko'] : null,
     'Ouvrir le score ne suffit pas': () => premier ? [`Premier but : ${D.eq[premier.equipe_id].nom_court} à ${mmss(premier.temps)}.`, ''] : null,
     'Juste après un but': () => [`${nB} a marqué ${apresP} fois dans les 2 minutes après avoir encaissé, et encaissé ${apresC} fois juste après avoir marqué.`, apresC > apresP ? 'ko' : apresP > apresC ? 'ok' : ''],
-    'Gardien': () => { const g = D.gardiens_presence.filter(x => x.match_id === M.id && x.equipe_id === O && x.entree === 0)[0]; return g ? [`Titulaire : ${nomJ(g.joueur_id)}, ${j.bp} but(s) encaissé(s) par ${nO}.`, ''] : null; } };
+    'Gardien': () => { const g = D.gardiens_presence.filter(x => x.match_id === M.id && x.equipe_id === O && x.entree === 0)[0]; return g ? [`Titulaire : ${nomJ(g.joueur_id)}, ${j.bp} but(s) encaissé(s) par ${nO}.`, ''] : null; },
+    'Leurs fautes typiques': penO, 'Les mener au score les fait craquer': penO, 'Ils se relâchent quand ils mènent': penO, 'Leur supériorité frappe d\'entrée': penB,
+    'Priver leur meilleur pointeur de points': () => { const id = av.top[0]; if (!id) return null; const x = ptsO(id); return [`${nomJ(id)} : ${x} point(s).`, x === 0 ? 'ok' : x >= 2 ? 'ko' : '']; },
+    'Les matchs serrés leur échappent': () => [`Score final ${j.bp}-${j.bc}${M.fin !== 'S' ? ' après prolongation' : ''}.`, j.v ? 'ok' : 'ko'],
+    'Ils gagnent les matchs serrés': () => [`Score final ${j.bp}-${j.bc}${M.fin !== 'S' ? ' après prolongation' : ''}.`, j.v && j.bp - j.bc >= 2 ? 'ok' : !j.v && Math.abs(j.bp - j.bc) <= 1 ? 'ko' : ''] };
+  CHECK['Deux gardiens, deux visages'] = CHECK['Gardien'];
   const annonce = av.pre.map(([t, x]) => CHECK[t] ? [t, x, CHECK[t]()] : null).filter(r => r && r[2]);
   // réussites et problèmes du match
   const R = [], Pb = [], P = (a, w, t, x) => a.push({ w, t, x });

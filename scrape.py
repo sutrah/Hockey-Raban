@@ -44,11 +44,11 @@ def main(force=False):
         if c["saison"] not in SAISONS: continue
         for p in api("get_phases", competition_id=c["id"]):
             phases.append({"saison": c["saison"], "competition_id": c["id"], "phase_id": p["id"], "libelle": p["libelle"], "type": p["type_phase"]})
-    json.dump(phases, open(f"{RAW}/phases.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(phases, open(f"{RAW}/phases.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for p in phases:
         renc = alleger(api("get_rencontres", page="", equipe_id="", competition_id=p["competition_id"], phase_id=p["phase_id"],
                            date_min="", date_max="", par_page=500, journee="", limite=0))
-        json.dump(renc, open(f"{RAW}/rencontres_{p['phase_id']}.json", "w"), ensure_ascii=False)
+        json.dump(renc, open(f"{RAW}/rencontres_{p['phase_id']}.json", "w", encoding="utf-8"), ensure_ascii=False)
         done = [m for m in renc if m["etat"] == "T"]
         print(f"{p['saison'] - 1}-{p['saison']} {p['libelle']} : {len(renc)} matchs, {len(done)} terminés", flush=True)
         for m in done:
@@ -57,7 +57,7 @@ def main(force=False):
             d = match_data(m["id"])
             if d is None:
                 print("  ! pas de données pour", m["id"], m["rencontre_libelle"], flush=True); continue
-            json.dump(d, open(path, "w"), ensure_ascii=False)
+            json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
             print("  +", m["id"], m["rencontre_libelle"], len(d["evenements"]), "événements", flush=True)
             time.sleep(1.2)
 

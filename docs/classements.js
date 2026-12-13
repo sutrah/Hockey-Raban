@@ -48,19 +48,12 @@ const CL_IND_J = {
   gaa: ['Gardiens : buts encaissés par match', x => x.sec ? x.enc * 3600 / x.sec : null, -1, f1, 'gardiens', true],
 };
 
-// choix « matchs joués au moins » : de 1 au plus grand nombre de matchs joués par un joueur (suit la saison)
-function clChoixMin() {
-  const max = Math.max(1, ...clJoueurs().map(x => x.mj || 0));
-  return Array.from({ length: max }, (_, i) => i + 1);
-}
-
 function pageClassements() {
   return `<h1>Classements</h1><p class="sub">Toute la Division 2, saison ${sais(CUR)} : où se situe ${esc(D.eq[moi()].nom_court)} parmi les 20 équipes, et ses joueurs parmi tous les joueurs de D2.</p>
     <div class="card"><h2>Les équipes ${badge('mesuré')}</h2><p class="note" style="margin:0 0 8px">Cliquez sur une colonne pour classer les équipes sur cet indicateur. Le rang affiché est celui de la colonne choisie.</p><div id="cl-eq"></div></div>
     <div class="card"><h2>Les joueurs ${badge('mesuré')}</h2>
       <div class="cl-f"><label>Indicateur <select id="cl-ind">${Object.entries(CL_IND_J).map(([k, v]) => `<option value="${k}"${k === CL_IND ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label>
-      <label>Poste <select id="cl-poste"><option value="">tous</option><option value="A">attaquants</option><option value="D">défenseurs</option></select></label>
-      <label>Matchs joués au moins <select id="cl-min">${clChoixMin().map(v => `<option${v === CL_MIN ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <label>Poste <select id="cl-poste"><option value="">tous</option><option value="A">attaquants</option><option value="D">défenseurs</option></select></label></div>
       <div class="grid2" style="margin:10px 0 0"><div id="cl-top"></div><div id="cl-nous"></div></div></div>
     <p class="note">Tiré des feuilles de match FFHG de la saison ${sais(CUR)}. Tirs, arrêts et engagements ne sont pas classés : ils ne sont saisis que sur une partie des matchs.</p>`;
 }
@@ -75,19 +68,20 @@ function montrerClassements() {
   document.querySelectorAll('#cl-eq .cl-h').forEach(h => { h.onclick = () => { CL_TRI = +h.dataset.i; montrerClassements(); }; });
   // joueurs
   const [lab, f, sens, fmt, qui, parMatch] = CL_IND_J[CL_IND];
-  const tous = clJoueurs().filter(x => qui === 'gardiens' ? x.poste === 'GB' && (x.tit || 0) >= Math.min(CL_MIN, 3) : x.poste !== 'GB' && (!CL_POSTE || x.poste === CL_POSTE))
-    .filter(x => qui === 'gardiens' || x.mj >= CL_MIN).map(x => ({ ...x, v: f(x) })).filter(x => x.v != null);
+  // tous les joueurs ayant joué au moins un match (gardiens : au moins un passage dans la cage), sans seuil
+  const tous = clJoueurs().filter(x => qui === 'gardiens' ? x.poste === 'GB' && x.sec > 0 : x.poste !== 'GB' && x.mj > 0 && (!CL_POSTE || x.poste === CL_POSTE))
+    .map(x => ({ ...x, v: f(x) })).filter(x => x.v != null);
   tous.sort((x, y) => sens * (y.v - x.v) || y.mj - x.mj);
   const rk = x => 1 + tous.filter(y => sens * (y.v - x.v) > 0).length, n = tous.length;
   const eq = x => x.eqs.map(T => D.eq[T].abreviation).filter((a, i, l) => l.indexOf(a) === i).join('/');
-  const ligne = x => `<tr class="${x.eqs.includes(me) ? 'me' : ''}"><td class="n">${rk(x)}</td><td>${esc(nomJ(x.id))}</td><td>${eq(x)}</td><td>${esc(x.poste || '')}</td><td class="n">${x.mj || x.tit || ''}</td><td class="n"><b>${fmt(x.v)}</b></td></tr>`;
+  const ligne = x => `<tr class="${x.eqs.includes(me) ? 'me' : ''}"><td class="n">${rk(x)}</td><td>${esc(nomJ(x.id))}</td><td>${eq(x)}</td><td>${esc(x.poste || '')}</td><td class="n">${qui === 'gardiens' ? (x.tit || 0) : x.mj}</td><td class="n"><b>${fmt(x.v)}</b></td></tr>`;
   const tete = `<thead><tr><th class="n">Rang</th><th>Joueur</th><th>Équipe</th><th>Poste</th><th class="n">${qui === 'gardiens' ? 'Tit.' : 'MJ'}</th><th class="n">${esc(lab.split(' : ').pop().split(' (')[0])}</th></tr></thead>`;
   $('#cl-top').innerHTML = `<h3>Les 15 premiers sur ${n}</h3><div class="scroll"><table>${tete}<tbody>${tous.slice(0, 15).map(ligne).join('')}</tbody></table></div>`;
   const nous = tous.filter(x => x.eqs.includes(me));
   const tiers = x => { const r = rk(x) / n; return r <= 1 / 3 ? '<span class="tag fort">haut</span>' : r > 2 / 3 ? '<span class="tag faible">bas</span>' : '<span class="tag">milieu</span>'; };
   $('#cl-nous').innerHTML = `<h3>Les joueurs de ${esc(D.eq[me].nom_court)} parmi les ${n}</h3>${nous.length ? `<div class="scroll"><table>${tete.replace('</tr></thead>', '<th>Place</th></tr></thead>')}<tbody>${nous.map(x => ligne(x).replace('</tr>', `<td>${tiers(x)}</td></tr>`)).join('')}</tbody></table></div>` : '<p class="muted">Aucun joueur de Brest pour ces critères.</p>'}
-    <p class="note">Joueurs avec au moins ${qui === 'gardiens' ? Math.min(CL_MIN, 3) + ' titularisations' : CL_MIN + ' matchs joués'}. ${sens < 0 ? 'Plus bas = mieux classé. ' : ''}Haut / milieu / bas : tiers du classement. Ex aequo : même rang.</p>`;
-  for (const [id, set] of [['#cl-ind', v => CL_IND = v], ['#cl-poste', v => CL_POSTE = v], ['#cl-min', v => CL_MIN = +v]]) {
+    <p class="note">Tous les ${qui === 'gardiens' ? 'gardiens' : 'joueurs'} de D2 de la saison${parMatch ? ' (moyenne par match : un joueur avec peu de matchs peut être très haut ou très bas, voir la colonne ' + (qui === 'gardiens' ? 'Tit.' : 'MJ') + ')' : ''}. ${sens < 0 ? 'Plus bas = mieux classé. ' : ''}Haut / milieu / bas : tiers du classement. Ex aequo : même rang.</p>`;
+  for (const [id, set] of [['#cl-ind', v => CL_IND = v], ['#cl-poste', v => CL_POSTE = v]]) {
     const s = $(id); s.onchange = () => { set(s.value); montrerClassements(); };
   }
   $('#cl-poste').value = CL_POSTE;

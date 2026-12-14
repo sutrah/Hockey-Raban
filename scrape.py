@@ -1,28 +1,41 @@
 """Télécharge les données D2 depuis hockeyfrance.com (FFHG) -> data/raw/
 Usage: python3 scrape.py [--force]
 Les matchs terminés déjà présents ne sont pas retéléchargés : après une journée, seuls les nouveaux matchs sont lus."""
-import html, json, os, re, sys, time, urllib.request
+import html, json, os, re, sys, time, urllib.parse, urllib.request
 
 AJAX = "https://www.hockeyfrance.com/competitions/wp-admin/admin-ajax.php"
 MATCH = "https://www.hockeyfrance.com/competitions/rencontre/%d/"
 TYPE_D2 = 3
 SAISONS = [2025, 2026, 2027]          # 2027 = saison 2026-2027
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "raw")
-UA = {"User-Agent": "Mozilla/5.0 (stats-coach)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+      "X-Requested-With": "XMLHttpRequest", "Referer": "https://www.hockeyfrance.com/competitions/",
+      "Origin": "https://www.hockeyfrance.com"}       # déc. 2026 : le site FFHG exige ces en-têtes (sinon réponse vide)
 INUTILE = {"structure", "logo", "photo_url", "couleur", "created_at", "updated_at", "id_compet", "types_evenements", "parametrage"}
 
-def get(url):
+def get(url, post=None):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            data = urllib.parse.urlencode(post).encode() if post is not None else None
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=UA), timeout=60) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception:
             if attempt == 3: raise
             time.sleep(2 ** attempt * 2)
 
 def api(action, **params):
+    """Appel au site FFHG. Depuis déc. 2026 la liste des rencontres ne répond plus qu'en POST
+    (comme le fait le site lui-même) : on essaie d'abord en POST, puis en GET si besoin."""
     time.sleep(1)
-    return json.loads(get(f"{AJAX}?action={action}&" + "&".join(f"{k}={v}" for k, v in params.items())))["data"]["data"]
+    for post in (True, False):
+        if post:
+            r = json.loads(get(AJAX, {"action": action, **params}))
+        else:
+            r = json.loads(get(f"{AJAX}?action={action}&" + "&".join(f"{k}={v}" for k, v in params.items())))
+        d = r.get("data")
+        if isinstance(d, dict) and d.get("data") is not None:
+            return d["data"]
+    raise RuntimeError(f"FFHG : pas de réponse pour {action} {params} -> {str(r)[:200]}")
 
 def alleger(o):
     """Retire les champs répétés et inutiles (logos, photos, structures) pour garder des fichiers légers."""
@@ -46,9 +59,14 @@ def main(force=False):
             phases.append({"saison": c["saison"], "competition_id": c["id"], "phase_id": p["id"], "libelle": p["libelle"], "type": p["type_phase"]})
     json.dump(phases, open(f"{RAW}/phases.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for p in phases:
-        renc = alleger(api("get_rencontres", page="", equipe_id="", competition_id=p["competition_id"], phase_id=p["phase_id"],
-                           date_min="", date_max="", par_page=500, journee="", limite=0))
-        json.dump(renc, open(f"{RAW}/rencontres_{p['phase_id']}.json", "w", encoding="utf-8"), ensure_ascii=False)
+        fr = f"{RAW}/rencontres_{p['phase_id']}.json"
+        try:                                   # par_page=999 comme le site FFHG (1000 -> réponse vide)
+            renc = alleger(api("get_rencontres", phase_id=p["phase_id"], par_page=999))
+            json.dump(renc, open(fr, "w", encoding="utf-8"), ensure_ascii=False)
+        except RuntimeError:                   # saisons passées plus servies : on garde la liste déjà téléchargée
+            if not os.path.exists(fr):
+                print(f"  ! {p['saison'] - 1}-{p['saison']} {p['libelle']} : liste des matchs indisponible", flush=True); continue
+            renc = json.load(open(fr, encoding="utf-8"))
         done = [m for m in renc if m["etat"] == "T"]
         print(f"{p['saison'] - 1}-{p['saison']} {p['libelle']} : {len(renc)} matchs, {len(done)} terminés", flush=True)
         for m in done:
